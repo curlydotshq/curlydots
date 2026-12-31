@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-vault
+.env
+.env.*
+.git
+.vscode
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

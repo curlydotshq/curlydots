@@ -1,0 +1,169 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+      - master
+  pull_request:
+    branches:
+      - develop
+      - main
+      - master
+
+jobs:
+  php-tests:
+    name: PHP Tests
+    runs-on: ubuntu-latest
+    env:
+      REDIS_HOST: 127.0.0.1
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - '6379:6379'
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5.12'
+          tools: composer:v2
+          coverage: none
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install Node Dependencies
+        run: |
+          npm ci
+          npm ci --prefix frontend
+
+      - name: Install PHP Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Prepare App Environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          mkdir -p resources/api
+          php artisan type:generate --no-interaction
+
+      - name: Build Assets
+        run: npm run build
+
+      - name: Build and test Rust term extractor
+        working-directory: nlp
+        run: |
+          cargo test --locked
+          cargo build --release --locked
+
+      - name: Install and verify Quill Morph Lite
+        run: sh nlp/setup-quill.sh
+
+      - name: Run Test Suite
+        run: php artisan test --fail-on-skipped
+
+  php-static-analysis:
+    name: PHP Static Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5.12'
+          tools: composer:v2
+          coverage: none
+
+      - name: Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install PHP Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Generate model mixins for PHPStan
+        env:
+          APP_ENV: testing
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ${{ runner.temp }}/phpstan.sqlite
+        run: |
+          touch "$DB_DATABASE"
+          php artisan migrate --no-interaction
+          php artisan ide-helper:models --write-mixin --no-interaction
+
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  frontend-quality:
+    name: Frontend Lint Typecheck Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run Frontend Lint
+        run: npx --no-install oxlint --config .oxlintrc.jsonc --type-aware
+
+      - name: Run Frontend Type Check
+        run: npx --no-install vue-tsc -b --pretty false
+
+      - name: Run Frontend Tests
+        run: npm test
+
+      - name: Build Frontend
+        run: npm run build
+
+  sandbox-tests:
+    name: Sandbox Docker Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run sandbox integration tests
+        run: ./docker/sandbox-tests/run.sh

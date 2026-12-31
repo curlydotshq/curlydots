@@ -1,0 +1,5 @@
+{
+  "app/**/*.php": [
+    "docker compose run --rm --no-deps -T app vendor/bin/phpstan analyse --no-progress --memory-limit 2G"
+  ]
+}

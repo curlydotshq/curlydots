@@ -1,0 +1,182 @@
+{
+    "version": "2026-12-29",
+    "source": "landingpage/src/locales/legal/de-DE.json",
+    "terms": {
+        "eyebrow": "AGB",
+        "title": "Allgemeine Geschäftsbedingungen für CurlyDots",
+        "updatedAt": "Stand: 28. Dezember 2026",
+        "version": "Version 2026-12-29",
+        "intro": [
+            "Diese Bedingungen regeln den gehosteten CurlyDots-Dienst unter app.curlydots.com einschließlich kostenloser und kostenpflichtiger Tarife und KI-Guthaben sowie die Nutzung der Website curlydots.com.",
+            "Der gehostete Dienst richtet sich an Verbraucher und an Unternehmer. Gilt eine Regelung nur für Verbraucher oder nur für Unternehmer, ist das angegeben. Verbraucher ist jede natürliche Person, die den Vertrag zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB).",
+            "Wenn Sie mit uns ein gesondertes Angebot, einen Enterprise-Vertrag oder eine andere individuelle Vereinbarung abschließen, geht diese Vereinbarung diesen Bedingungen im Kollisionsfall vor."
+        ],
+        "sections": [
+            {
+                "heading": "1. Anbieter, Kunden und Geltungsbereich",
+                "paragraphs": [
+                    "CurlyDots wird von der Sopamo GmbH, Feldstraße 44, 24235 Laboe, Deutschland, Telefon +49 30 992969310, E-Mail hallo@sopamo.de, betrieben („wir“).",
+                    "Unser Kunde ist die Person oder das Unternehmen, die oder das ein Team registriert oder einen Tarif oder KI-Guthaben kauft („Sie“). Kaufen Sie für ein Unternehmen, bestätigt die handelnde Person, dass sie das Unternehmen vertreten darf.",
+                    "Sind Sie Unternehmer, gelten entgegenstehende oder ergänzende Bedingungen von Ihnen nicht, auch wenn wir ihnen nicht widersprechen."
+                ]
+            },
+            {
+                "heading": "2. Vertragsschluss und Vertragssprache",
+                "paragraphs": [
+                    "Ein Vertrag über den kostenlosen Tarif kommt zustande, wenn wir das von Ihnen registrierte Team freischalten.",
+                    "Um einen kostenpflichtigen Tarif oder KI-Guthaben zu kaufen, wählen Sie in der Anwendung den Tarif oder die Höhe des Guthabens. Der Bestellvorgang zeigt dann Produkt, Gesamtpreis, Abrechnungszeitraum, Laufzeit und Kündigungsbedingungen an. Sie können Ihre Eingaben in jedem Schritt korrigieren oder den Vorgang abbrechen. Mit einem Klick auf die Schaltfläche am Ende des Bestellvorgangs, die auf die Zahlungspflicht hinweist, geben Sie ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn die in Ziffer 5 beschriebene Zahlung erfolgreich ist; wir schalten den Tarif oder das Guthaben dann für Ihr Team frei.",
+                    "Wir speichern Ihre Bestelldaten und die bei der jeweiligen kostenpflichtigen Bestellung akzeptierte Fassung der AGB. Die Vertragsbestätigung mit den AGB und bei Verbrauchern der Widerrufsbelehrung erhalten Sie per E-Mail. Bewahren Sie diese E-Mail auf. Auf dieser Seite ist nur die aktuelle Fassung abrufbar. Die Vertragssprachen sind Deutsch und Englisch."
+                ]
+            },
+            {
+                "heading": "3. Registrierung und Kontopflichten",
+                "paragraphs": [
+                    "Sie müssen bei Registrierung oder Annahme von Einladungen wahrheitsgemäße und vollständige Angaben machen, Zugangsdaten vertraulich behandeln und Ihr Konto vor unbefugtem Zugriff schützen.",
+                    "Für eine unbefugte Nutzung Ihres Kontos haften Sie nach den gesetzlichen Vorschriften. Bei Verdacht auf unbefugte Nutzung müssen Sie uns unverzüglich informieren."
+                ]
+            },
+            {
+                "id": "ai-credit",
+                "heading": "4. Tarife, Preise und KI-Guthaben",
+                "paragraphs": [
+                    "Umfang, Grenzen und Preise der Tarife werden auf der Preisseite und in der Anwendung vor dem Kauf angezeigt. Es gelten die Preise, die im Bestellvorgang unmittelbar vor Abgabe der Bestellung angezeigt werden. Für Verbraucher sind die Preise Gesamtpreise einschließlich Umsatzsteuer. Hängt die Steuer von Ihrer genauen Adresse ab, etwa in den USA, Kanada und Indien, zeigt der Bestellvorgang den Preis vor Steuern und der Checkout vor der Zahlung die Steuer und den Gesamtpreis an. Für Unternehmer können Preise netto angegeben sein; die Umsatzsteuer wird im Bestellvorgang ausgewiesen.",
+                    "Die Preise der kostenpflichtigen Tarife werden in Euro und für Käufer in einigen Ländern als fester Betrag in einer anderen Währung festgelegt. Welcher dieser Preise gilt, richtet sich nach dem Land, das Sie vor der Bestellung auswählen; der Bestellvorgang zeigt Preis und Währung vor der Bestellung an. Ein laufender Tarif behält die Währung, in der Sie ihn gekauft haben. Wo Stripe es anbietet, kann der Checkout den Preis auch in der Landeswährung des Ortes anzeigen, von dem aus Sie bestellen, und die Zahlung darin ermöglichen. Link rechnet den Preis dann zu seinem eigenen Wechselkurs um, den der Checkout vor der Zahlung anzeigt; Ihre Bank kann eigene Entgelte berechnen. Erstattungen richten sich nach dem Preis in der Währung, die unser Bestellvorgang angezeigt hat.",
+                    "KI-Guthaben ist ein vorausbezahltes Guthaben Ihres Teams in US-Dollar, weil KI-Anbieter ihre Preise in US-Dollar festlegen. Der gekaufte Guthabenbetrag wird Ihrem Guthaben vollständig gutgeschrieben. Der Guthabenbetrag ist nicht der Preis: Der Preis ist der in die Währung Ihrer Bestellung umgerechnete Guthabenbetrag zuzüglich der Umsatzsteuer oder sonstigen Steuer, die für Ihren Kauf gilt. Wir rechnen zu einem Referenzkurs um, der auf den von Zentralbanken veröffentlichten Kursen beruht und den wir etwa einmal täglich aktualisieren, und runden das Ergebnis. Für diese Umrechnung berechnen wir kein Entgelt und keinen Aufschlag. Wählen Sie die Zahlung in einer anderen Währung, die der Checkout anbietet, rechnet Link den Preis wie oben beschrieben erneut zu seinem eigenen Wechselkurs um. Liegt uns für Ihre Währung kein aktueller Kurs vor, bieten wir das Guthaben in US-Dollar an. Es gilt der bei Abgabe der Bestellung angezeigte Preis, auch wenn sich der Wechselkurs danach ändert. Sind Sie Verbraucher, zeigt der Bestellvorgang diesen Gesamtpreis einschließlich Steuer vor der Bestellung an, außer wenn die Steuer von Ihrer genauen Adresse abhängt. Gilt für Sie als Unternehmer das Reverse-Charge-Verfahren, ist der Preis der umgerechnete Guthabenbetrag ohne Steuer.",
+                    "Bei KI-Übersetzungen über unseren Anbieterzugang berechnen wir den Guthabenverbrauch je Anfrage anhand der zum Zeitpunkt der Anfrage veröffentlichten Standardpreise des Anbieters für reguläre Anfragen ohne Batch-Verarbeitung. Maßgeblich sind das verwendete Modell und die jeweilige Token-Art, etwa Eingabe-, zwischengespeicherte Eingabe- und Ausgabe-Tokens. Diese Preise gelten in US-Dollar, eine Währungsumrechnung ist daher nicht nötig. Darauf schlagen wir einmalig 15 % auf. Abzüge vom Guthaben enthalten keine weitere Umsatzsteuer. Die Anwendung zeigt an, wie viel Guthaben jede Anfrage verbraucht hat.",
+                    "Deckt Ihr Guthaben eine KI-Anfrage nicht, können wir sie aussetzen oder ablehnen, bis Sie Guthaben aufladen. Gekauftes Guthaben verfällt nicht, solange Ihr Vertrag läuft. Es wird in der Reihenfolge verbraucht, in der Sie es gekauft haben. Es kann nur für CurlyDots-Leistungen Ihres Teams verwendet werden, ist nicht auf ein anderes Team oder eine andere Person übertragbar und wird nicht in bar ausgezahlt. Endet der Vertrag, erstatten wir auf Anfrage den für nicht verbrauchtes gekauftes Guthaben gezahlten Preis einschließlich der darauf erhobenen Steuer. Ihre Rechte bei einem Widerruf nach Ziffer 17 bleiben unberührt.",
+                    "Guthaben, das wir unentgeltlich gewähren, etwa das einmalige Startguthaben für berechtigte neue Nutzer, das auf der Preisseite genannt ist, oder ein Aktionsguthaben, hat keinen Geldwert, wird nicht erstattet und kann zu dem Datum verfallen, das wir bei der Gewährung nennen. Es wird vor gekauftem Guthaben verbraucht.",
+                    "Hinterlegt Ihr Team einen eigenen API-Schlüssel eines KI-Anbieters, senden wir die KI-Anfragen Ihres Teams mit diesem Schlüssel. Der Anbieter rechnet dann direkt mit Ihnen nach Ihrem eigenen Vertrag ab; für diese Anfragen wird kein KI-Guthaben verbraucht. Für die Entgelte des Anbieters und die Einhaltung seiner Bedingungen sind Sie verantwortlich. Wir speichern den Schlüssel verschlüsselt und verwenden ihn nur für Anfragen Ihres Teams, einschließlich einer Prüfung anhand der beim Anbieter verfügbaren Modelle beim Speichern. Entfernen oder ersetzen Sie den Schlüssel, können bereits damit übermittelte Batches beim Anbieter weiterlaufen, und der Anbieter kann sie Ihnen weiterhin berechnen.",
+                    "Änderungen an Umfang oder Grenzen des kostenlosen Tarifs kündigen wir mindestens vier Wochen im Voraus in Textform an. Es gelten die Ziffern 6 und 11."
+                ]
+            },
+            {
+                "heading": "5. Zahlung über Stripe Managed Payments (Sold through Link)",
+                "paragraphs": [
+                    "Kostenpflichtige Tarife und KI-Guthaben kaufen Sie bei uns, der Sopamo GmbH; wir sind Verkäufer und Ihr Vertragspartner. Für die Zahlung nutzen wir Stripe Managed Payments. Die Sold through Link, LLC („Link“), ein verbundenes Unternehmen der Stripe, Inc., ist Merchant of Record für den Zahlungsvorgang: Sie betreibt den Checkout, nimmt die Zahlung für uns entgegen und versendet Belege. Mit Ihrer Zahlung an Link ist Ihre Zahlungspflicht uns gegenüber erfüllt. Fragen zur Zahlung können Sie an Link richten. Für den Zahlungsvorgang gelten die Sold-through-Link-Bedingungen unter https://link.com/terms und die Datenschutzerklärung von Link.",
+                    "Soweit Stripes Dienst die Steuer auf Ihren Kauf abdeckt, berechnet, erhebt und führt Link die Umsatzsteuer oder andere indirekte Steuern ab und stellt die Rechnung im eigenen Namen aus. Soweit er sie nicht abdeckt, sind wir für die Steuer verantwortlich, und die Rechnung wird in unserem Namen ausgestellt.",
+                    "Wir erbringen den Dienst und sind nach diesen Bedingungen für ihn verantwortlich. Bei Fragen zum Dienst selbst wenden Sie sich bitte an uns. Sind Sie Verbraucher, bleiben Ihre gesetzlichen Rechte uns gegenüber, einschließlich Ihres Widerrufsrechts nach Ziffer 17, unberührt.",
+                    "Link kann eine Zahlung nach ihren Erstattungsrichtlinien in bestimmten Fällen innerhalb von 60 Tagen erstatten, auch ohne unsere Beteiligung. Wird eine Zahlung erstattet oder zurückgebucht, endet der damit bezahlte Tarifzeitraum oder das damit bezahlte Guthaben. Ob bereits erbrachte Leistungen zu vergüten sind, richtet sich nach dem Gesetz. Für den Widerruf durch Verbraucher gilt Ziffer 17.",
+                    "Schlägt die Vorauszahlung für einen Abrechnungszeitraum fehl, informieren wir Sie. Ist die Zahlung 14 Tage nach unserer Mitteilung weiterhin offen, können wir Ihr Team in den kostenlosen Tarif umstellen."
+                ]
+            },
+            {
+                "heading": "6. Laufzeit, Abrechnung und Kündigung",
+                "paragraphs": [
+                    "Der kostenlose Tarif läuft auf unbestimmte Zeit. Sie können ihn jederzeit beenden; wir können ihn mit einer Frist von vier Wochen beenden.",
+                    "Bei der Bestellung eines kostenpflichtigen Tarifs wählen Sie monatliche oder jährliche Abrechnung. Ein monatlich abgerechneter Tarif läuft auf unbestimmte Zeit, beginnend mit seinem ersten Abrechnungsmonat. Ein Abrechnungsmonat ist der Zeitraum von einem Monat, der mit dem Beginn des Tarifs oder mit dem Ende des vorherigen Abrechnungsmonats beginnt; er ist kein Kalendermonat. Das Monatsentgelt wird jeweils zu Beginn eines Abrechnungsmonats im Voraus abgerechnet. Jede Partei kann den Tarif jederzeit zum Ende des laufenden Abrechnungsmonats kündigen. Ein jährlich abgerechneter Tarif hat eine erste Laufzeit von einem Jahr; eine Kündigung im ersten Jahr wird zu dessen Ende wirksam. Wird er nicht vor Ende des ersten Jahres gekündigt, läuft er auf unbestimmte Zeit weiter, und das Jahresentgelt wird weiterhin im Voraus abgerechnet. Nach dem ersten Jahr können Sie ihn jederzeit mit einer Frist von einem Monat kündigen; wir können ihn mit derselben Frist kündigen. Im Voraus gezahlte Entgelte für die Zeit nach dem Vertragsende erstatten wir dann anteilig.",
+                    "Sie können über die Schaltfläche „Verträge hier kündigen“, die im Fußbereich jeder Seite von curlydots.com verlinkt ist (https://app.curlydots.com/cancel-contracts), in den Abrechnungseinstellungen der Anwendung, in Ihrem Link-Konto unter https://link.com oder in Textform kündigen, etwa per E-Mail an hallo@sopamo.de. Entgelte für einen bereits begonnenen Zeitraum werden nicht erstattet, soweit nicht das Gesetz, diese Bedingungen oder die Erstattungsrichtlinien von Link etwas anderes vorsehen.",
+                    "Sind Sie Unternehmer, können wir den Preis eines kostenpflichtigen Tarifs mit Wirkung ab dem nächsten Abrechnungszeitraum ändern. Wir teilen Ihnen die Änderung mindestens sechs Wochen vor ihrem Wirksamwerden in Textform mit; Sie können bis dahin kündigen. Sind Sie Verbraucher, bedarf eine Preiserhöhung für Ihren Tarif Ihrer Zustimmung; ohne sie gilt der bisherige Preis weiter. Die oben genannten Kündigungsrechte und Fristen bleiben unverändert. Änderungen der Anbieterpreise, die nach Ziffer 4 für das KI-Guthaben gelten, wirken für KI-Anfragen nach der Änderung.",
+                    "Das Recht beider Parteien zur Kündigung aus wichtigem Grund bleibt unberührt. Sie können alle oben genannten Online-Kündigungswege nutzen. Im Übrigen bedürfen Kündigungen der Textform. Ihre Rechte zum Anbieterwechsel nach Ziffer 9 bleiben unberührt.",
+                    "Wir dürfen Zugriffe sperren oder aussetzen, wenn dies zum Schutz des Dienstes, zur Untersuchung von Missbrauch, zur Erfüllung gesetzlicher Pflichten oder als Reaktion auf einen erheblichen Verstoß gegen diese Bedingungen erforderlich ist. Wir teilen Ihnen die Gründe mit, soweit das Gesetz dies nicht verbietet."
+                ]
+            },
+            {
+                "heading": "7. Kundeninhalte, KI-gestützte Funktionen und veröffentlichte Dateien",
+                "paragraphs": [
+                    "Für die Rechtmäßigkeit, Richtigkeit und Rechteklärung der von Ihnen eingestellten Inhalte bleiben Sie verantwortlich. Das gilt insbesondere für Ausgangstexte, Translation-Memory-Daten, Beispielübersetzungen, Code-Kontext, Projektregeln und enthaltene personenbezogene Daten.",
+                    "Wenn Ihr Team KI-Übersetzung nutzt, senden wir die für die Anfrage nötigen Inhalte an den für das Projekt gewählten KI-Anbieter (derzeit OpenAI, Anthropic oder Google). Große Aufträge werden über die Batch-Schnittstellen der Anbieter verarbeitet; dabei werden Anfrage und Ergebnis beim Anbieter gespeichert, bis sie gelöscht werden oder ablaufen. Einzelheiten enthalten Ziffer 8 und unsere Datenschutzhinweise.",
+                    "KI-generierte Ergebnisse können fehlerhaft, unvollständig oder für den konkreten Kontext ungeeignet sein. Sie müssen Ausgaben vor einer Veröffentlichung oder operativen Nutzung prüfen und bleiben für darauf beruhende Entscheidungen verantwortlich.",
+                    "Übersetzungsdateien, die Ihr Team über das CurlyDots-CDN veröffentlicht, sind für jeden abrufbar, der ihre Adresse kennt. Veröffentlichen Sie darin keine vertraulichen Informationen und keine personenbezogenen Daten."
+                ]
+            },
+            {
+                "heading": "8. Verarbeitung personenbezogener Daten in Ihrem Auftrag",
+                "paragraphs": [
+                    "Soweit Inhalte, die Sie in CurlyDots speichern oder an die KI-Übersetzung senden, personenbezogene Daten enthalten, für die Sie Verantwortlicher sind, verarbeiten wir diese Daten als Auftragsverarbeiter in Ihrem Auftrag. Das ist in der Regel der Fall, wenn Sie CurlyDots für ein Unternehmen oder eine Organisation nutzen. Für diese Verarbeitung bildet diese Ziffer zusammen mit der folgenden Liste der Unterauftragsverarbeiter den Vertrag zur Auftragsverarbeitung nach Art. 28 Abs. 3 DSGVO.",
+                    "Gegenstand, Dauer, Art und Zweck: Bereitstellung des gehosteten Dienstes und der KI-Übersetzung für die Vertragslaufzeit. Art der Daten: die in Ihren Inhalten enthaltenen personenbezogenen Daten, etwa Namen, Kontaktdaten oder sonstige Angaben in Texten. Betroffene Personen: Ihre Teammitglieder und Personen, die in Ihren Inhalten genannt werden. Für Kontoverwaltung und Abrechnung sind wir selbst Verantwortlicher, wie in den Datenschutzhinweisen beschrieben."
+                ],
+                "items": [
+                    "Wir verarbeiten personenbezogene Daten einschließlich Übermittlungen in Drittländer nur auf Ihre dokumentierte Weisung, die sich aus diesen Bedingungen, Ihren Einstellungen und Ihrer Nutzung des Dienstes ergibt. Schreibt Unionsrecht oder das Recht eines Mitgliedstaats eine andere Verarbeitung vor, informieren wir Sie vorab, sofern das Gesetz dies nicht wegen eines wichtigen öffentlichen Interesses untersagt. Halten wir eine Weisung für datenschutzrechtswidrig, informieren wir Sie unverzüglich.",
+                    "Wir stellen sicher, dass die zur Verarbeitung befugten Personen zur Vertraulichkeit verpflichtet sind.",
+                    "Wir treffen die nach Art. 32 DSGVO erforderlichen technischen und organisatorischen Maßnahmen. Eine Beschreibung stellen wir auf Anfrage zur Verfügung. Dazu gehören verschlüsselte HTTPS-Verbindungen, teambezogene Zugriffsrechte, die Verschlüsselung gespeicherter Anbieterschlüssel, die getrennte Verarbeitung von KI-Aufträgen und Datenbanksicherungen.",
+                    "Sie erteilen uns die allgemeine Genehmigung, folgende Unterauftragsverarbeiter einzusetzen: Laravel Cloud (API, Datenbank und Hintergrundverarbeitung auf AWS in Frankfurt am Main), DigitalOcean (ausschließlich Sicherungskopie für die Migration), Cloudflare (DNS, Sicherheit, Hosting über Pages, Dateispeicherung in R2, Auslieferung und E-Mail-Versand), OpenAI, Anthropic und Google (KI-Übersetzung, jeweils nur der gewählte Anbieter). Über die Hinzuziehung oder Ersetzung eines Unterauftragsverarbeiters informieren wir Sie mindestens 30 Tage im Voraus in Textform. Sie können aus berechtigten datenschutzrechtlichen Gründen widersprechen; können wir den Einwand nicht ausräumen, können Sie den betroffenen Dienst vor Wirksamwerden der Änderung kündigen. Wir erlegen jedem Unterauftragsverarbeiter gleichwertige Datenschutzpflichten auf.",
+                    "Soweit Unterauftragsverarbeiter Daten außerhalb des Europäischen Wirtschaftsraums verarbeiten, stellen wir die Garantien nach Kapitel V DSGVO sicher, insbesondere über das EU-US Data Privacy Framework oder die Standardvertragsklauseln der Europäischen Kommission.",
+                    "Nutzt Ihr Team einen eigenen API-Schlüssel, verarbeitet der Anbieter die Inhalte im Rahmen Ihres eigenen Vertrags mit ihm; wir übermitteln die Anfragen nur auf Ihre Weisung.",
+                    "Wir unterstützen Sie unter Berücksichtigung der Art der Verarbeitung bei der Beantwortung von Anträgen betroffener Personen und bei Ihren Pflichten nach Art. 32 bis 36 DSGVO und melden Ihnen Verletzungen des Schutzes personenbezogener Daten unverzüglich.",
+                    "Nach Abschluss der Verarbeitung geben wir nach Ihrer Wahl alle in Ihrem Auftrag verarbeiteten personenbezogenen Daten zurück oder löschen sie und löschen sämtliche verbleibenden Kopien, soweit nicht das Unionsrecht oder das Recht eines Mitgliedstaats die Speicherung verlangt. Beim Anbieterwechsel gilt für den Abruf Ziffer 9.",
+                    "Wir stellen Ihnen die Informationen zum Nachweis der Einhaltung von Art. 28 DSGVO zur Verfügung und ermöglichen Überprüfungen durch Sie oder einen von Ihnen beauftragten Prüfer nach angemessener Vorankündigung während der üblichen Geschäftszeiten."
+                ]
+            },
+            {
+                "heading": "9. Datenexport und Anbieterwechsel",
+                "paragraphs": [
+                    "Übersetzungen können Sie in maschinenlesbaren Formaten wie JSON exportieren. Für einen vollständigen Export, Unterstützung beim Wechsel und Informationen zu Formaten und Schnittstellen wenden Sie sich an hallo@sopamo.de. Die verfügbaren Schnittstellen sind unter https://docs.curlydots.com dokumentiert.",
+                    "Sie können uns in Textform mitteilen, dass Sie zu einem anderen Anbieter oder auf eigene Infrastruktur wechseln oder Ihre Daten löschen lassen möchten. Wir beginnen den Wechsel spätestens zwei Monate nach Eingang Ihrer Mitteilung. Während eines anschließenden Übergangszeitraums von bis zu 30 Tagen erbringen wir den Dienst weiter, unterstützen Sie und von Ihnen beauftragte Dritte angemessen und halten die Daten sicher. Der Vertrag endet mit dem erfolgreichen Abschluss des Wechsels oder, wenn Sie nur die Löschung verlangt haben, mit Ablauf der Mitteilungsfrist.",
+                    "Sie können den Übergangszeitraum einmal um einen von Ihnen als angemessen erachteten Zeitraum verlängern. Sind 30 Tage technisch nicht umsetzbar, begründen wir dies innerhalb von 14 Arbeitstagen nach Ihrer Anfrage und nennen einen alternativen Übergangszeitraum von höchstens sieben Monaten. Wir gewährleisten während des Wechsels die Kontinuität und Sicherheit des Dienstes und informieren Sie über bekannte Risiken für die Kontinuität.",
+                    "Der Export umfasst Projekte, Schlüssel, Ausgangstexte, Übersetzungen, Glossare, Regeln, Einstellungen, Teamrollen, Nutzungsdaten und weitere exportierbare Eingaben, Ergebnisse, Metadaten und digitale Vermögenswerte. Interne Daten wie eigene Prompt-Vorlagen nehmen wir nur aus, soweit dies zum Schutz von Geschäftsgeheimnissen oder geistigem Eigentum erforderlich ist und den Wechsel nicht behindert.",
+                    "Nach dem Übergangszeitraum stehen Ihnen mindestens 30 Kalendertage für den Abruf zur Verfügung. Nach erfolgreichem Wechsel und Ablauf der Abruffrist oder einer vereinbarten längeren Frist löschen wir sämtliche exportierbaren Daten und digitalen Vermögenswerte. Gesetzliche Aufbewahrungspflichten für eigene Geschäftsunterlagen bleiben unberührt. Wechsel und Export sind kostenlos.",
+                    "API, Datenbank und Hintergrundprozesse laufen in Deutschland unter deutschem und europäischem Recht. Das weltweite Netz von Cloudflare und die KI-Anbieter aus Ziffer 8 nutzen auch Infrastruktur außerhalb der EU, insbesondere in den USA, die dem dortigen Recht unterliegt. Wir begrenzen Zugriffe durch Authentifizierung, Zugriffsrechte, verschlüsselte Verbindungen und vertragliche Beschränkungen. Behördliche Herausgabeverlangen für in der EU gespeicherte Daten prüfen wir nach geltendem EU-Recht und nationalem Recht. Wir verweigern die Herausgabe, wenn sie diesem Recht widersprechen würde."
+                ]
+            },
+            {
+                "heading": "10. Zulässige Nutzung, unzulässige Inhalte und Meldungen",
+                "items": [
+                    "Sie dürfen CurlyDots nur für rechtmäßige Zwecke und gemäß diesen Bedingungen nutzen.",
+                    "Sie dürfen Sicherheit, Verfügbarkeit oder Integrität des Dienstes nicht beeinträchtigen.",
+                    "Sie dürfen keine rechtswidrigen Inhalte, Schadsoftware oder Inhalte einstellen oder veröffentlichen, die Rechte Dritter verletzen.",
+                    "Sie dürfen keine unbefugten Zugriffe versuchen, geschützte Teile des Dienstes außerhalb des gesetzlich Erlaubten dekompilieren oder den Dienst für Spam, Scraping oder Massenangriffe missbrauchen.",
+                    "Jede Person kann Inhalte, die sie für rechtswidrig hält, an hallo@sopamo.de melden. Wir prüfen Meldungen sorgfältig und können Inhalte entfernen oder sperren oder Konten aussetzen, die gegen diese Bedingungen oder das Gesetz verstoßen. Wir teilen dem betroffenen Kunden die Entscheidung und ihre Gründe mit."
+                ]
+            },
+            {
+                "heading": "11. Verfügbarkeit, Wartung und Beta-Status",
+                "paragraphs": [
+                    "Verbrauchern stehen die gesetzlichen Mängelrechte für digitale Produkte einschließlich des Anspruchs auf erforderliche Aktualisierungen zu. Dies gilt auch für als Beta oder Vorschau gekennzeichnete Funktionen.",
+                    "Über den Erhalt der Vertragsgemäßheit hinaus dürfen wir Funktionen ändern, um Sicherheitsrisiken zu beheben, geänderte Rechtsvorschriften einzuhalten oder den Dienst an geänderte Schnittstellen Dritter oder Betriebssysteme anzupassen. Wir erhalten die wesentlichen Funktionen Ihres Tarifs, informieren Sie klar und verständlich und berechnen für die Änderung keine zusätzlichen Kosten.",
+                    "Beeinträchtigt eine Änderung den Zugriff oder die Nutzbarkeit für Verbraucher mehr als nur unerheblich, informieren wir mit angemessener Frist vorab auf einem dauerhaften Datenträger, etwa per E-Mail, über Inhalt und Zeitpunkt der Änderung und die Rechte der Verbraucher. Verbraucher können den Vertrag dann innerhalb von 30 Tagen ab Zugang der Information oder, falls später, ab der Änderung unentgeltlich beenden. Dieses Recht entfällt, wenn wir die weitere Nutzung des unveränderten vertragsgemäßen Dienstes ohne Mehrkosten ermöglichen."
+                ]
+            },
+            {
+                "heading": "12. Geistiges Eigentum",
+                "paragraphs": [
+                    "Sämtliche Rechte an CurlyDots, der Website, der Software, den Designs und den zugrunde liegenden Materialien verbleiben bei uns oder unseren Lizenzgebern, soweit nicht ausdrücklich etwas anderes geregelt ist.",
+                    "Vorbehaltlich des jeweils geltenden Vertrags erhalten Sie für die vereinbarte Laufzeit ein einfaches, nicht übertragbares Nutzungsrecht für eigene Zwecke, als Unternehmer für eigene interne geschäftliche Zwecke. Die Rechte an Ihren Inhalten und an den für Sie erzeugten Übersetzungen verbleiben bei Ihnen."
+                ]
+            },
+            {
+                "heading": "13. Haftung",
+                "paragraphs": [
+                    "Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz sowie in allen Fällen zwingender gesetzlicher Haftung.",
+                    "Bei einfacher Fahrlässigkeit haften wir nur bei Verletzung einer wesentlichen Vertragspflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung Sie regelmäßig vertrauen dürfen. In diesem Fall ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt.",
+                    "Im Übrigen ist unsere Haftung im gesetzlich zulässigen Umfang ausgeschlossen."
+                ]
+            },
+            {
+                "heading": "14. Änderungen dieser Bedingungen",
+                "paragraphs": [
+                    "Wir können diese Bedingungen aus triftigen Gründen ändern, etwa bei Änderungen der Rechtslage, der Bedingungen der KI-Anbieter oder von Stripe oder bei neuen Funktionen, sofern das Verhältnis von Leistung und Gegenleistung nicht zu Ihrem Nachteil verändert wird. Wir übermitteln Ihnen die Änderungen mindestens sechs Wochen vor ihrem Wirksamwerden in Textform.",
+                    "Sind Sie Unternehmer und widersprechen Sie nicht bis dahin, gelten die Änderungen; darauf weisen wir in der Mitteilung hin. Widersprechen Sie, gelten die bisherigen Bedingungen fort und jede Partei kann den Vertrag zum Zeitpunkt des geplanten Wirksamwerdens kündigen.",
+                    "Sind Sie Verbraucher, gelten die Änderungen nur, wenn Sie ihnen zustimmen. Stimmen Sie nicht zu, gelten die bisherigen Bedingungen fort. Die Kündigungsrechte und Fristen nach Ziffer 6 bleiben unverändert."
+                ]
+            },
+            {
+                "heading": "15. Verbraucherstreitbeilegung",
+                "paragraphs": [
+                    "Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
+                ]
+            },
+            {
+                "heading": "16. Anwendbares Recht und Gerichtsstand",
+                "paragraphs": [
+                    "Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts.",
+                    "Sind Sie Verbraucher, entzieht Ihnen diese Rechtswahl nicht den Schutz der zwingenden Bestimmungen des Rechts des Staates, in dem Sie Ihren gewöhnlichen Aufenthalt haben.",
+                    "Sind Sie Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist unser Sitz ausschließlicher Gerichtsstand für alle Streitigkeiten aus oder im Zusammenhang mit dem Vertragsverhältnis. Wir sind auch berechtigt, Sie an Ihrem allgemeinen Gerichtsstand zu verklagen."
+                ]
+            },
+            {
+                "id": "withdrawal",
+                "heading": "17. Widerrufsbelehrung für Verbraucher",
+                "paragraphs": [
+                    "Sind Sie Verbraucher, steht Ihnen das folgende Widerrufsrecht zu.",
+                    "Widerrufsrecht: Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.",
+                    "Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (Sopamo GmbH, Feldstraße 44, 24235 Laboe, Deutschland, Telefon +49 30 992969310, E-Mail hallo@sopamo.de) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür auch die Funktion „Vertrag hier widerrufen“ nutzen, die im Fußbereich jeder Seite von curlydots.com verlinkt ist (https://app.curlydots.com/withdraw). Sie können das unten stehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Nutzen Sie die Online-Funktion, bestätigen wir Ihnen den Eingang unverzüglich per E-Mail mit Inhalt, Datum und Uhrzeit Ihrer Erklärung.",
+                    "Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.",
+                    "Folgen des Widerrufs: Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.",
+                    "Haben Sie ausdrücklich verlangt, dass die Dienstleistungen während der Widerrufsfrist beginnen sollen, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.",
+                    "Ende der Widerrufsbelehrung. Beim KI-Guthaben sind die bereits erbrachten Dienstleistungen die bis zum Widerruf vom Guthaben abgerechneten KI-Anfragen. Zahlungen erstatten wir über Link, das sie eingezogen hat. Wertersatz ist nur unter den gesetzlichen Voraussetzungen des § 357a Abs. 2 BGB geschuldet.",
+                    "Muster-Widerrufsformular (Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.): An Sopamo GmbH, Feldstraße 44, 24235 Laboe, Deutschland, E-Mail hallo@sopamo.de: Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*): …, bestellt am (*): …, Name des/der Verbraucher(s): …, Anschrift des/der Verbraucher(s): …, Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): …, Datum: … (*) Unzutreffendes streichen."
+                ]
+            }
+        ]
+    }
+}

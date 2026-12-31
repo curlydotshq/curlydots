@@ -1,0 +1,310 @@
+@import "primeicons/primeicons.css";
+
+/* inter-regular - cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/fonts/inter-v20-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular.woff2")
+    format("woff2"); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+/* inter-600 - cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  src: url("/fonts/inter-v20-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600.woff2")
+    format("woff2"); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+/* The variable Latin face covers every weight. Other scripts fall back to the static "Inter" files above. */
+@font-face {
+  font-display: swap;
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-variable.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  src: url("/fonts/jetbrains-mono-latin-400.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --font-sans: "Inter Variable", "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --attention: var(--p-orange-400);
+  --danger: var(--p-red-400);
+  --page-gutter: 2rem;
+  --bar-height: 4rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 1rem;
+  }
+}
+
+html,
+body,
+button {
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  background: var(--p-surface-950);
+  color: var(--p-text-color);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* Page building blocks: full-width bars and sections separated by hairlines */
+.page-section {
+  padding: 2rem var(--page-gutter);
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-height: 3.5rem;
+  box-sizing: border-box;
+  padding: 0.5rem var(--page-gutter);
+  border-bottom: 1px solid var(--p-content-border-color);
+  background: var(--p-surface-900);
+}
+
+.section-bar h2,
+.page-section h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.section-bar p,
+.page-section h2 + p {
+  margin: 0;
+  color: var(--p-text-muted-color);
+}
+
+.section-bar .count {
+  color: var(--p-text-muted-color);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.section-bar > :last-child:not(:first-child, h2, p, .count) {
+  margin-left: auto;
+}
+
+/* Settings row: what it is on the left, the controls on the right */
+.page-section.split {
+  display: grid;
+  grid-template-columns: minmax(12rem, 20rem) minmax(0, 40rem);
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-block: 2.5rem;
+}
+
+.page-section.split h2 + p {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 1080px) {
+  .page-section.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.row-list > * {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  min-height: 4.5rem;
+  box-sizing: border-box;
+  padding: 0.875rem var(--page-gutter);
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.row-list > a > .pi:last-child {
+  margin-left: auto;
+}
+
+.row-list > a:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: -2px;
+}
+
+.row-list > a:hover {
+  background: var(--p-content-hover-background);
+}
+
+.row-list h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.row-list p {
+  margin: 0.125rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.row-list .main {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--p-text-muted-color);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.page-message {
+  margin: 1rem var(--page-gutter);
+}
+
+.page-state {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 5rem var(--page-gutter);
+  color: var(--p-text-muted-color);
+  text-align: center;
+}
+
+.page-state p {
+  margin: 0;
+}
+
+/* Figures side by side in one strip */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1px;
+  border-bottom: 1px solid var(--p-content-border-color);
+  overflow: hidden;
+}
+
+.stat-strip > * {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.5rem var(--page-gutter);
+  outline: 1px solid var(--p-content-border-color);
+}
+
+.stat-label {
+  color: var(--p-text-muted-color);
+  font-size: 0.9375rem;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.stat-hint {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+/* PrimeVue details that have no design token */
+.p-button {
+  font-size: 0.9375rem;
+}
+
+.p-button-sm {
+  font-size: 0.875rem;
+}
+
+.p-tag {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Row-level delete actions stay neutral until someone reaches for them. The confirming button is red. */
+.p-button-text.p-button-danger:not(:hover, :focus-visible) {
+  color: var(--p-text-muted-color);
+}
+
+.p-datatable-column-title {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.p-datatable-thead > tr > th:first-child,
+.p-datatable-tbody > tr > td:first-child {
+  padding-left: var(--page-gutter);
+}
+
+.p-datatable-thead > tr > th:last-child,
+.p-datatable-tbody > tr > td:last-child {
+  padding-right: var(--page-gutter);
+}
+
+.app-page .p-paginator {
+  justify-content: flex-end;
+}
+
+.p-tablist-tab-list > .p-tab {
+  font-size: 0.9375rem;
+  border-right: 1px solid var(--p-content-border-color);
+}
+
+.p-tablist-active-bar {
+  top: 0;
+  bottom: auto;
+}
+
+.p-button.p-button-icon-only.p-button-rounded {
+  border-radius: var(--p-content-border-radius);
+}
+
+.p-dialog-header {
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.p-dialog-footer {
+  border-top: 1px solid var(--p-content-border-color);
+}
+
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-new(auth-card-image),
+::view-transition-old(auth-card-image) {
+  animation-duration: 1000ms;
+}

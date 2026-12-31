@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "tabWidth": 2,
+  "experimentalSortImports": {
+    "partitionByNewline": false,
+    "partitionByComment": false,
+    "sortSideEffects": false,
+    "order": "asc",
+    "ignoreCase": true,
+    "groups": ["external"], // This warning is invalid, it's okay to specify a string directly.
+  },
+  "trailingComma": "all",
+  "objectWrap": "preserve",
+  "semi": false,
+}

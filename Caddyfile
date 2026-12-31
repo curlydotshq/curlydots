@@ -1,0 +1,21 @@
+{
+    frankenphp
+    order php_server before file_server
+
+    # Required for Octane worker mode
+    servers {
+        protocols h1 h2c
+    }
+}
+
+:80 {
+    root * /app/public
+
+    # Enable compression
+    encode zstd br gzip
+
+    # Worker mode via Octane
+    php_server {
+        try_files {path} index.php
+    }
+}

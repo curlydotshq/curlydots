@@ -1,0 +1,25 @@
+FROM node:22-alpine AS build
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci --legacy-peer-deps
+
+COPY vite.vault.config.ts vault-input.html postcss.config.js ./
+COPY src/modules/teams/logic ./src/modules/teams/logic
+COPY src/modules/teams/vault ./src/modules/teams/vault
+
+ARG VITE_VAULT_PUBLIC_KEY
+ARG VITE_VAULT_PARENT_ORIGIN
+RUN npm run build:vault
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
+
+COPY nginx.vault.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist-vault/vault-headers.conf /etc/nginx/vault-headers.conf
+COPY --from=build /app/dist-vault/vault-input.html /srv/vault/vault-input.html
+COPY --from=build /app/dist-vault/assets /srv/vault/assets
+
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]

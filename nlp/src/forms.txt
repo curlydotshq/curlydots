@@ -1,0 +1,98 @@
+ar رسالة رسائل الرسالة الرسائل
+ar صفحة صفحات الصفحة الصفحات
+ar مستخدم مستخدمون مستخدمين المستخدم المستخدمون المستخدمين
+ar مشروع مشاريع المشروعات المشروع المشاريع
+ar ملف ملفات الملف الملفات
+bg потребител потребителя потребители потребителите
+bg проект проекта проекти проектите
+ca fitxer fitxers
+ca projecte projectes
+ca usuari usuaris
+cs heslo hesla heslem hesel
+cs projekt projektu projekty projektů projektům projektem projektech
+cs soubor souboru soubory souborů souborem souborech
+cs stránka stránky stránku stránce stránek stránkami
+cs uživatel uživatele uživatelé uživatelů uživatelům uživateli
+cs účet účtu účty účtů
+cy defnyddiwr defnyddwyr
+cy prosiect prosiectau
+da bruger brugere brugeren brugerne
+da fil filer filen filerne
+da projekt projekter projektet projekterne
+el έργο έργα έργου έργων
+el αρχείο αρχεία αρχείου αρχείων
+el σελίδα σελίδες σελίδας σελίδων
+el χρήστης χρήστη χρήστες χρηστών
+et kasutaja kasutajad kasutajaid
+et projekt projekti projektid projekte
+fi käyttäjä käyttäjät käyttäjän käyttäjiä käyttäjien
+fi projekti projektit projektin projektia projekteja projektissa projektien
+fi salasana salasanat salasanan salasanaa salasanoja
+fi sivu sivut sivun sivujen sivuja sivulla
+fi tiedosto tiedostot tiedoston tiedostojen tiedostoa tiedostoja
+fi tili tilit tilin tilien
+fi viesti viestit viestin viestejä viestien
+gl proxecto proxectos
+gl usuario usuarios
+he משתמש משתמשים המשתמש המשתמשים
+he פרויקט פרויקטים הפרויקט הפרויקטים
+he קובץ קבצים הקובץ הקבצים
+hi उपयोगकर्ता उपयोगकर्ताओं
+hi परियोजना परियोजनाएँ परियोजनाओं
+hi फ़ाइल फ़ाइलें फ़ाइलों
+hr korisnik korisnika korisnici korisnicima
+hr projekt projekta projekti projekata
+hu felhasználó felhasználók felhasználót felhasználókat
+hu fájl fájlok fájlt fájlokat
+hu projekt projektek projektet projektekben projekthez projektben
+is notandi notendur notanda notenda
+is verkefni verkefnið verkefnin verkefna
+lt projektas projekto projektai projektų projektus
+lt vartotojas vartotojai vartotojo vartotojų
+lv lietotājs lietotāji lietotāja lietotāju
+lv projekts projekta projekti projektu
+no bruker brukere brukeren brukerne
+no fil filer filen filene
+no prosjekt prosjektet prosjekter prosjektene
+pl hasło hasła hasłem haseł
+pl konto konta kont koncie
+pl plik pliki pliku plików plikiem plikach
+pl projekt projektu projekty projektów projektem projektach projektami
+pl strona strony stronę stronie stron stronach
+pl użytkownik użytkownicy użytkownika użytkowników użytkownikom
+pl wiadomość wiadomości wiadomością wiadomościach
+ro fișier fișiere fișierul fișierele fișierelor
+ro pagină pagina pagini paginile paginii paginilor
+ro proiect proiecte proiectul proiectele proiectului proiectelor
+ro utilizator utilizatori utilizatorul utilizatorii utilizatorilor
+ru пароль пароля пароли паролей паролем
+ru пользователь пользователи пользователя пользователей пользователю пользователями
+ru проект проекта проекты проектов проекту проекте проектами проектом проектах
+ru сообщение сообщения сообщений сообщении сообщениями
+ru страница страницы страниц страницу странице страницах
+ru файл файла файлы файлов файле файлам файлами
+sk používateľ používatelia používateľa používateľov
+sk projekt projektu projekty projektov projekte
+sl projekt projekta projekti projektov
+sl uporabnik uporabnika uporabniki uporabnikov
+sr корисник корисника корисници корисницима
+sr пројекат пројекта пројекти пројеката
+sv användare användaren användarna
+sv fil filer filen filerna
+sv projekt projektet projekten
+sv sida sidor sidan sidorna
+sw mradi miradi
+sw mtumiaji watumiaji
+tr dosya dosyalar dosyanın dosyayı dosyaları dosyaların
+tr kullanıcı kullanıcılar kullanıcıların kullanıcıyı kullanıcının
+tr parola parolalar parolanın parolayı parolaları
+tr proje projeler projenin projeyi projeleri projede projelerin
+tr sayfa sayfalar sayfanın sayfayı sayfaları sayfaların
+uk користувач користувача користувачі користувачів
+uk пароль паролі пароля паролів
+uk повідомлення повідомлень повідомленні повідомленнями
+uk проєкт проєкту проєкти проєктів проєкті проєктами
+uk сторінка сторінки сторінку сторінок сторінці
+uk файл файли файлу файлів файлах
+uz foydalanuvchi foydalanuvchilar foydalanuvchini foydalanuvchilarning
+uz loyiha loyihalar loyihani loyihalarini

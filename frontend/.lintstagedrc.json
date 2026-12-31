@@ -1,0 +1,6 @@
+{
+  "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,vue}": [
+    "./node_modules/.bin/oxfmt --config=.oxfmtrc.jsonc",
+    "./node_modules/.bin/oxlint --config=.oxlintrc.jsonc --type-aware --fix --fix-suggestions"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+    "version": "2026-12-29",
+    "source": "landingpage/src/locales/legal/en-US.json",
+    "terms": {
+        "eyebrow": "Terms of Use",
+        "title": "Terms of use for CurlyDots",
+        "updatedAt": "Last updated: 28 December 2026",
+        "version": "Version 2026-12-29",
+        "intro": [
+            "These terms govern the hosted CurlyDots service at app.curlydots.com, including free and paid plans and AI credit, and the use of the website curlydots.com.",
+            "The hosted service is offered to consumers and to businesses. Where a provision applies only to consumers or only to businesses, it says so. A consumer is a natural person who concludes the contract for purposes that are predominantly outside their trade, business or profession (Section 13 of the German Civil Code, BGB).",
+            "If you conclude a separate order form, enterprise agreement, or other individual agreement with us, that agreement prevails over these terms to the extent of any conflict."
+        ],
+        "sections": [
+            {
+                "heading": "1. Operator, customers and scope",
+                "paragraphs": [
+                    "CurlyDots is operated by Sopamo GmbH, Feldstraße 44, 24235 Laboe, Germany, phone +49 30 992969310, email hallo@sopamo.de (\"we\").",
+                    "Our customer is the person or business that registers a team or buys a plan or AI credit (\"you\"). If you buy for a business, the person acting confirms that they are authorized to bind it.",
+                    "If you are a business, conflicting or supplementary terms of yours do not apply, even if we do not object to them."
+                ]
+            },
+            {
+                "heading": "2. Conclusion of the contract and contract language",
+                "paragraphs": [
+                    "A contract for the free plan is concluded when we activate the team you register.",
+                    "To buy a paid plan or AI credit, you choose the plan or the amount of credit in the application. The ordering process then shows the product, the total price, the billing period, the term and how to cancel. You can correct your entries at every step or cancel the process. By clicking the button at the end of the ordering process that states that the order is subject to payment, you make a binding offer. The contract is concluded when the payment described in section 5 succeeds; we then activate the plan or credit for your team.",
+                    "We store your order details and the version of the terms accepted with each paid order. We send you the contract confirmation, including the terms and, for consumers, the withdrawal notice, by email. Save this email for your records. This page displays the current version only. Contracts can be concluded in English or German."
+                ]
+            },
+            {
+                "heading": "3. Registration and account duties",
+                "paragraphs": [
+                    "You must provide accurate and complete information when registering or accepting invitations, keep your access credentials confidential, and protect your account against unauthorized access.",
+                    "Your liability for unauthorized account use is governed by statutory law. You must notify us without undue delay if you suspect unauthorized use."
+                ]
+            },
+            {
+                "id": "ai-credit",
+                "heading": "4. Plans, prices and AI credit",
+                "paragraphs": [
+                    "The scope, limits and prices of each plan are shown on the pricing page and in the application before you buy. The prices shown in the ordering process immediately before you place the order apply. For consumers, prices are total prices including VAT. Where the tax depends on your exact address, as in the USA, Canada and India, the ordering process shows the price before tax, and the checkout shows the tax and the total price before you pay. For businesses, prices may be stated net of VAT; VAT is shown in the ordering process.",
+                    "Prices of paid plans are set in euros and, for buyers in some countries, as a fixed amount in another currency. The country you choose before ordering decides which of these prices applies, and the ordering process shows the price and its currency before you order. A running plan keeps the currency you bought it in. Where Stripe offers it, the checkout can also show the price in the local currency of the place you order from and let you pay in it. Link then converts the price at its own exchange rate, which the checkout shows before you pay; your bank may charge its own fees. Refunds are based on the price in the currency shown in our ordering process.",
+                    "AI credit is a prepaid balance of your team in US dollars, because AI providers set their prices in US dollars. The amount of credit you buy is added to your balance in full. The amount of credit is not its price: the price is the credit amount, converted into the currency of your order, plus the VAT or other tax that applies to your purchase. We convert at a reference rate based on the rates published by central banks, which we update about once a day, and round the result. We charge no fee or markup for this conversion. If you choose to pay in another currency that the checkout offers, Link converts the price again at its own exchange rate, as described above. If we have no current rate for your currency, we offer the credit in US dollars. The price shown when you place the order applies, even if the exchange rate changes afterwards. If you are a consumer, the ordering process shows this total price including tax before you order, except where the tax depends on your exact address. For business customers subject to reverse charge, the price is the converted credit amount without tax.",
+                    "For AI translations using our provider access, we calculate the deduction for each request using the provider's published standard (non-batch) prices at the time of the request for the model and each type of token used, such as input, cached input and output tokens. These prices are in US dollars, so no currency conversion is needed. We then add a surcharge of 15% once. Deductions from the credit include no further VAT. The application shows how much credit each request used.",
+                    "If your credit does not cover an AI request, we may pause or decline it until you add credit. Purchased credit does not expire while your contract runs. It is used in the order in which you bought it. It can only be used for CurlyDots services of your team, cannot be transferred to another team or person, and is not paid out in cash. If the contract ends, we refund, on request, the price paid for purchased credit that has not been used, including the tax charged on it. Your rights in the event of withdrawal under section 17 remain unaffected.",
+                    "Credit we grant free of charge, such as the one-time starting credit for eligible new users shown on the pricing page or a promotional credit, has no cash value, is not refunded and may expire on the date we state when granting it. It is used before purchased credit.",
+                    "If your team stores its own API key for an AI provider, we send your team's AI requests with that key. The provider then charges you directly under your own contract with it, and no AI credit is used for those requests. You are responsible for the provider's charges and for complying with its terms. We store the key encrypted and use it only for your team's requests, including a check against the provider's list of available models when the key is saved. If you remove or replace the key, batches already submitted with it can keep running at the provider, and the provider may still charge you for them.",
+                    "We give at least four weeks’ notice in text form of changes to the scope or limits of the free plan. Sections 6 and 11 apply."
+                ]
+            },
+            {
+                "heading": "5. Payment through Stripe Managed Payments (Sold through Link)",
+                "paragraphs": [
+                    "You buy paid plans and AI credit from us, Sopamo GmbH; we are the seller and your contractual partner. For the payment we use Stripe Managed Payments. Sold through Link, LLC (\"Link\"), an affiliate of Stripe, Inc., is the merchant of record for the payment transaction: it runs the checkout, collects the payment on our behalf and sends receipts. Your payment to Link settles your payment obligation to us. You can direct questions about payments to Link. The Sold through Link terms at https://link.com/terms and Link's privacy policy apply to the payment process.",
+                    "Where Stripe's service covers the tax on your purchase, Link calculates, collects and remits the VAT or other indirect tax and issues the invoice in its own name. Where it does not, we are responsible for the tax, and the invoice is issued in our name.",
+                    "We provide the service and are responsible for it under these terms. For questions about the service itself, please contact us. If you are a consumer, your statutory rights against us, including your right of withdrawal under section 17, remain unaffected.",
+                    "Link may refund a payment within 60 days in certain cases under its refund policy, even without our involvement. If a payment is refunded or charged back, the plan period or the credit paid with it ends. Any payment due for services already used is governed by law. For consumer withdrawals, section 17 applies.",
+                    "If the advance payment for a billing period fails, we will notify you. If the payment is still outstanding 14 days after our notice, we may move your team to the free plan."
+                ]
+            },
+            {
+                "heading": "6. Term, billing and cancellation",
+                "paragraphs": [
+                    "The free plan runs for an indefinite period. You may end it at any time; we may end it with four weeks' notice.",
+                    "When ordering a paid plan, you choose monthly or yearly billing. A plan billed monthly runs for an indefinite period, starting with its first billing month. A billing month is the period of one month that begins when the plan starts or when the previous billing month ends; it is not a calendar month. The monthly fee is billed in advance at the start of each billing month. Either party can cancel the plan at any time with effect from the end of the current billing month. A plan billed yearly runs for a first term of one year; a cancellation during the first year takes effect at its end. If it is not cancelled before the end of the first year, it continues for an indefinite period, and the yearly fee continues to be billed in advance. After the first year, you can cancel it at any time with one month's notice, and we can cancel it with the same notice. We then refund, pro rata, the fees paid in advance for the time after the plan ends.",
+                    "You can cancel with the button \"Cancel contracts here\", which is linked in the footer of every page of curlydots.com (https://app.curlydots.com/cancel-contracts), in the billing settings of the application, in your Link account at https://link.com, or in text form, for example by email to hallo@sopamo.de. Fees for a period already started are not refunded unless the law, these terms or Link's refund policy provide otherwise.",
+                    "If you are a business, we may change the price of a paid plan with effect from the next billing period. We will notify you in text form at least six weeks before the change takes effect; you may cancel before it takes effect. If you are a consumer, a price increase for your plan requires your consent; without it, the previous price continues to apply. The cancellation rights and notice periods above remain unchanged. Changes to the provider prices used for AI credit under section 4 apply to AI requests made after the change.",
+                    "The right of either party to terminate for good cause remains unaffected. You may use any of the online cancellation options above. Otherwise, notices of termination require text form. Your rights to switch provider under section 9 remain unaffected.",
+                    "We may suspend or block access if this is necessary to protect the service, investigate abuse, comply with legal obligations, or respond to a material breach of these terms. We will inform you of the reasons unless the law prohibits it."
+                ]
+            },
+            {
+                "heading": "7. Customer content, AI-assisted features and published files",
+                "paragraphs": [
+                    "You remain responsible for the legality, accuracy, and rights clearance of the content you submit to CurlyDots, including source texts, translation memories, examples, code context, project rules, and any personal data contained in them.",
+                    "When your team uses AI translation, we send the content needed for the request to the AI provider selected for the project (currently OpenAI, Anthropic or Google). Large jobs are processed through the providers' batch interfaces, where the request and its result are stored at the provider until they are deleted or expire. Details are in section 8 and in our privacy notice.",
+                    "AI-generated results can be incorrect, incomplete, or contextually unsuitable. You must review outputs before publication or operational use and remain responsible for final decisions made on the basis of those outputs.",
+                    "Translation files that your team publishes to the CurlyDots CDN can be retrieved by anyone who knows their address. Do not publish confidential information or personal data in them."
+                ]
+            },
+            {
+                "heading": "8. Processing of personal data on your behalf",
+                "paragraphs": [
+                    "Where content you store in CurlyDots or send to AI translation contains personal data for which you are the controller, we process that data on your behalf as a processor. This is usually the case if you use CurlyDots for a business or organization. For this processing, this section, together with the list of subprocessors below, forms the data processing agreement under Article 28(3) GDPR.",
+                    "Subject, duration, nature and purpose: providing the hosted service and AI translation for the term of the contract. Types of data: the personal data contained in the content you submit, such as names, contact details or other information in texts. Data subjects: your team members and persons mentioned in your content. We act as controller for account administration and billing as described in our privacy notice."
+                ],
+                "items": [
+                    "We process personal data, including transfers to third countries, only on your documented instructions as reflected in these terms, your settings and your use of the service. If Union or Member State law requires other processing, we inform you before processing unless the law prohibits notice for important reasons of public interest. We inform you immediately if we consider an instruction to infringe data protection law.",
+                    "We ensure that persons authorized to process the data are bound to confidentiality.",
+                    "We take the technical and organizational measures required by Article 32 GDPR. We provide a description of them on request. Measures include encrypted HTTPS connections, team-based access controls, encryption of stored provider keys, separate processing of AI jobs and database backups.",
+                    "You give us general authorization to use the following subprocessors: Laravel Cloud (API, database and background processing on AWS in Frankfurt, Germany), DigitalOcean (migration recovery copy only), Cloudflare (DNS, security, Pages hosting, R2 file storage, delivery and email), OpenAI, Anthropic and Google (AI translation, only for the provider selected). We inform you in text form at least 30 days before we add or replace a subprocessor. You may object on reasonable data protection grounds; if we cannot resolve the objection, you may terminate the affected service before the change takes effect. We impose on every subprocessor data protection obligations equivalent to these.",
+                    "Where subprocessors process data outside the European Economic Area, we ensure the safeguards of Chapter V GDPR, in particular the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.",
+                    "If your team uses its own API key, the provider processes the content under your own contract with it; we only transmit the requests on your instruction.",
+                    "We assist you, taking into account the nature of the processing, in responding to requests from data subjects and in meeting your obligations under Articles 32 to 36 GDPR, and we notify you of personal data breaches without undue delay.",
+                    "After processing ends, at your choice we return or delete all personal data processed on your behalf and delete all remaining copies, unless Union or Member State law requires retention. Section 9 governs retrieval when switching providers.",
+                    "We make available the information necessary to demonstrate compliance with Article 28 GDPR and allow audits by you or an auditor you mandate, on reasonable notice and during normal business hours."
+                ]
+            },
+            {
+                "heading": "9. Data export and switching provider",
+                "paragraphs": [
+                    "You can export translations in machine-readable formats such as JSON. For a full export, switching assistance or information about formats and interfaces, contact hallo@sopamo.de. The documentation at https://docs.curlydots.com describes the available interfaces.",
+                    "You may notify us in text form that you want to switch to another provider, to your own infrastructure, or to have your data erased. We begin the switching process at the latest two months after receiving your notice. During a transitional period of up to 30 days after that, we keep providing the service, support you and third parties you authorize with reasonable assistance, and keep the data secure. The contract ends when the switch is completed or, if you only asked for erasure, at the end of the notice period.",
+                    "You may extend the transition once for a period you consider appropriate. If the 30-day transition is technically infeasible, we explain why within 14 working days of your request and specify an alternative transition of no more than seven months. We maintain continuity and security and inform you of known risks to continuity throughout the switch.",
+                    "Export covers your projects, keys, source texts, translations, glossaries, rules, settings, team roles, usage records and other exportable inputs, outputs, metadata and digital assets. We exclude internal data such as proprietary prompt templates only to the extent necessary to protect trade secrets or intellectual property without impeding the switch.",
+                    "You have at least 30 calendar days after the transition to retrieve the data. Once the switch is complete and the retrieval period or a longer agreed period has expired, we erase all exportable data and digital assets. Statutory retention duties for our own business records remain unaffected. Switching and export are free of charge.",
+                    "The API, database and workers run in Germany under German and EU law. Cloudflare’s global network and the AI providers described in section 8 also use infrastructure outside the EU, including in the United States, subject to local law. We limit access through authentication, access rights, encrypted connections and contractual restrictions. We assess government demands for data held in the EU under applicable EU and national law and refuse disclosure where it would conflict with that law."
+                ]
+            },
+            {
+                "heading": "10. Permitted use, prohibited content and notices",
+                "items": [
+                    "You may use CurlyDots only for lawful purposes and in accordance with these terms.",
+                    "You may not interfere with the security, availability, or integrity of the service.",
+                    "You may not upload or publish unlawful content, malicious code, or material that infringes third-party rights.",
+                    "You may not attempt unauthorized access, decompile protected parts of the service beyond what the law permits, or abuse the service for spam, scraping, or bulk attacks.",
+                    "Anyone can report content they believe to be illegal to hallo@sopamo.de. We review reports diligently and may remove or block content or suspend accounts that violate these terms or the law. We inform the affected customer of the decision and its reasons."
+                ]
+            },
+            {
+                "heading": "11. Availability, maintenance, and beta status",
+                "paragraphs": [
+                    "Consumers have statutory rights in the event of defects in digital products, including the right to necessary updates. This also applies to features marked as beta or preview.",
+                    "Beyond maintaining conformity, we may change features to address security risks, comply with changes in law or adapt to changes in third-party interfaces or operating systems. We preserve the essential functions of your plan, inform you clearly and charge no additional fee for the change.",
+                    "If a change more than minimally impairs a consumer’s access or use, we provide reasonable advance notice on a durable medium, such as email, describing the change, its date and the consumer’s rights. Consumers may then end the contract free of charge within 30 days of receiving the notice or, if later, of the change taking effect. This right does not apply if we let you continue using the unchanged, conforming service at no extra cost."
+                ]
+            },
+            {
+                "heading": "12. Intellectual property",
+                "paragraphs": [
+                    "All rights in the CurlyDots service, the website, software, designs, and underlying materials remain with us or our licensors unless expressly stated otherwise.",
+                    "Subject to the applicable contract, we grant you a non-exclusive, non-transferable right to use the service for your own purposes during the agreed term; if you are a business, for your own internal business purposes. The rights to your content and to the translations generated for you remain with you."
+                ]
+            },
+            {
+                "heading": "13. Liability",
+                "paragraphs": [
+                    "We are fully liable for intent and gross negligence, for injury to life, body, or health, under the Product Liability Act, and wherever liability is mandatory under statute.",
+                    "In cases of slight negligence, we are liable only for breach of an essential contractual obligation whose fulfillment is necessary for the proper performance of the contract and on whose observance you may regularly rely. In that case, liability is limited to the foreseeable damage typical for the contract.",
+                    "Any further liability on our part is excluded to the extent permitted by law."
+                ]
+            },
+            {
+                "heading": "14. Changes to these terms",
+                "paragraphs": [
+                    "We may change these terms for valid reasons, such as changes in the law, in the AI providers' or Stripe's terms, or new features, provided the balance between our services and your payments is not changed to your disadvantage. We send you the changes in text form at least six weeks before they take effect.",
+                    "If you are a business and do not object before then, the changes apply; we point this out in the notice. If you object, the previous terms continue to apply and either party may terminate the contract with effect from the date the changes would have taken effect.",
+                    "If you are a consumer, the changes apply only if you agree to them. If you do not agree, the previous terms continue to apply. The cancellation rights and notice periods in section 6 remain unchanged."
+                ]
+            },
+            {
+                "heading": "15. Consumer dispute resolution",
+                "paragraphs": [
+                    "We are neither obliged nor willing to participate in dispute resolution proceedings before a consumer arbitration board."
+                ]
+            },
+            {
+                "heading": "16. Applicable law and place of jurisdiction",
+                "paragraphs": [
+                    "German law applies, excluding the UN Convention on Contracts for the International Sale of Goods.",
+                    "If you are a consumer, this choice of law does not deprive you of the protection of the mandatory provisions of the law of the country in which you have your habitual residence.",
+                    "If you are a merchant, a legal entity under public law, or a special fund under public law, the exclusive place of jurisdiction for all disputes arising from or in connection with the contractual relationship is our registered seat. We may also sue you at your general place of jurisdiction."
+                ]
+            },
+            {
+                "id": "withdrawal",
+                "heading": "17. Right of withdrawal for consumers",
+                "paragraphs": [
+                    "If you are a consumer, you have the following right of withdrawal.",
+                    "Right of withdrawal: You have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period will expire after 14 days from the day of the conclusion of the contract.",
+                    "To exercise the right of withdrawal, you must inform us (Sopamo GmbH, Feldstraße 44, 24235 Laboe, Germany, phone +49 30 992969310, email hallo@sopamo.de) of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or an email). You can also use the function \"Withdraw from contract here\", which is linked in the footer of every page of curlydots.com (https://app.curlydots.com/withdraw). You may use the model withdrawal form below, but it is not obligatory. If you use the online function, we will confirm receipt without undue delay by email, including the content, date and time of your declaration.",
+                    "To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.",
+                    "Effects of withdrawal: If you withdraw from this contract, we shall reimburse to you all payments received from you without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.",
+                    "If you expressly requested to begin the performance of services during the withdrawal period, you shall pay us an amount which is in proportion to what has been provided until you have informed us of your withdrawal from this contract, in comparison with the full coverage of the contract.",
+                    "End of the withdrawal notice. For AI credit, the services provided are the AI requests charged to the credit until your withdrawal. Payments are refunded through Link, which collected them. Compensation is payable only if the statutory requirements of Section 357a(2) BGB are met.",
+                    "Model withdrawal form (complete and return this form only if you wish to withdraw from the contract): To Sopamo GmbH, Feldstraße 44, 24235 Laboe, Germany, email hallo@sopamo.de: I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract for the provision of the following service (*): …, ordered on (*): …, name of consumer(s): …, address of consumer(s): …, signature of consumer(s) (only if this form is notified on paper): …, date: … (*) Delete as appropriate."
+                ]
+            }
+        ]
+    }
+}

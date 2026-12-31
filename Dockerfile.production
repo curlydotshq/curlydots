@@ -1,0 +1,70 @@
+FROM dunglas/frankenphp:php8.5.13-bookworm AS base
+
+RUN install-php-extensions \
+    pdo_mysql \
+    redis \
+    bcmath \
+    intl \
+    zip \
+    opcache \
+    pcntl \
+    gd \
+    sockets
+
+WORKDIR /app
+
+FROM base AS build
+
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader \
+    --no-scripts
+
+COPY . .
+RUN composer dump-autoload \
+    --no-dev \
+    --classmap-authoritative \
+    --no-interaction \
+    && php artisan package:discover --ansi \
+    && cp vendor/laravel/octane/src/Commands/stubs/frankenphp-worker.php public/frankenphp-worker.php \
+    && rm -rf node_modules
+
+# Term extraction for the glossary: the optional Rust pass and the Quill Morph Lite model (see README.md)
+FROM rust:1.99.0-bookworm AS terms
+
+WORKDIR /nlp
+COPY nlp/ ./
+RUN cargo build --locked --release && sh setup-quill.sh
+
+FROM base AS runtime
+
+ENV APP_ENV=production
+ENV APP_DEBUG=false
+ENV LOG_CHANNEL=stderr
+ENV XDG_CONFIG_HOME=/tmp/.config
+ENV XDG_DATA_HOME=/tmp/.local/share
+ENV XDG_RUNTIME_DIR=/tmp
+
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app /app
+COPY --from=terms /nlp/target/release/curlydots-terms /app/nlp/target/release/curlydots-terms
+COPY --from=terms /nlp/target/quill /app/nlp/target/quill
+
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R ug+rwx storage bootstrap/cache
+
+USER www-data
+
+EXPOSE 8000
+
+CMD ["php", "artisan", "octane:frankenphp", "--host=0.0.0.0", "--port=8000"]

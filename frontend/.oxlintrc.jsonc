@@ -1,0 +1,61 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "jsdoc", "promise", "vue"],
+  "categories": {
+    "style": "error",
+    "perf": "error",
+    "correctness": "error",
+  },
+  "rules": {
+    "eslint/one-var": ["error", "never"],
+    "prefer-optional-chain": "off", // tsgolint does not implement this rule yet
+    "eslint/no-magic-numbers": "off", // Too annoying and the available config options don't work well enough to make this not annoying
+    "eslint/no-ternary": "off",
+    "eslint/max-statements": "off", // CLI/auth flows rely on structured, longer async functions
+    "no-continue": "off", // Can be useful
+    "no-anonymous-default-export": "off", // Sometimes this is useful and okay
+    "sort-keys": "off", // Not auto-fixable in all cases and we don't want to sort by hand.
+    "sort-imports": "off", // Not auto-fixable in all cases and we don't want to sort by hand.
+    "max-statements": "off", // Way too restrictive
+    "no-duplicate-imports": "off", // Apparently the linter autofixes this to something it then compares about in the next run
+    "init-declarations": "off", // Apparently the linter autofixes this to something it then compares about in the next run
+    "no-named-export": "off", // This seems like a uselessly pedantic rule
+    "import/no-named-export": "off", // Allow named exports (especially for types)
+    "unicorn/no-null": "off", // Disallowing null is just too strict
+    "unicorn/filename-case": [
+      // Its nice to be consistent with file name cases
+      "error",
+      {
+        "cases": {
+          "camelCase": true,
+          "pascalCase": true,
+        },
+      },
+    ],
+    "vue/define-props-destructuring": [
+      // We want to be consistent and always destructuring would be super annoying, so we'd rather never do it.
+      "error",
+      {
+        "destructure": "never",
+      },
+    ],
+  },
+  "overrides": [
+    {
+      "files": ["tests/*.test.mjs", "e2e/*.test.mjs"],
+      "rules": {
+        "import/no-nodejs-modules": "off", // Both suites run in Node.
+      },
+    },
+    {
+      "files": ["src/types/generated.d.ts"],
+      "rules": {
+        "import/group-exports": "off",
+        "typescript/consistent-type-definitions": "off",
+      },
+    },
+  ],
+  "env": {
+    "browser": true,
+  },
+}

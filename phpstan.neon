@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+        
+    scanFiles:
+        - _ide_helper_models.php
+
+    excludePaths:
+        analyse:
+            - tests/
+
+    level: 7
