@@ -17,6 +17,7 @@
   "dependencies": {
     "@monaco-editor/loader": "^1.7.0",
     "@primeuix/themes": "2.0.3",
+    "@sentry/vue": "^11.30.0",
     "@tanstack/vue-query": "^5.108.9",
     "chart.js": "4.5.0",
     "ky": "^2.3.0",

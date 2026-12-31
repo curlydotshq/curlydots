@@ -11,6 +11,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Sentry\Laravel\Integration;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -46,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        Integration::handles($exceptions);
         $exceptions->dontFlash(['api_key']);
         // An expired verification link, or one for another email address
         $exceptions->render(fn (HttpException $exception, Request $request): ?RedirectResponse => $exception->getStatusCode() === 403 && $request->routeIs('verification.verify') && ! $request->expectsJson()

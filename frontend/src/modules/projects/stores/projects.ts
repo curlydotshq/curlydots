@@ -1,5 +1,6 @@
 import { defineStore } from "pinia"
 
+import { trackStep } from "../../../analytics"
 import api from "../../../api"
 import {
   deleteProject as deleteProjectRequest,
@@ -90,6 +91,7 @@ const useProjectsStore = defineStore("projects", {
           },
         })
         .json<CreateProjectResponse>()
+      trackStep("Created project")
       if (teamSlug !== this.teamSlug) {
         return response.data
       }

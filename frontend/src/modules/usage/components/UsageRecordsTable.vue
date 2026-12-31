@@ -23,11 +23,11 @@
               >
             </small>
           </td>
-          <td>
+          <td class="key">
             {{ keyLabel(record.credential_source) }}
             <small v-if="record.model">{{ record.model }}</small>
           </td>
-          <td :class="{ failed: record.status === 'failed' }">
+          <td class="status" :class="{ failed: record.status === 'failed' }">
             {{ record.status === "failed" ? "Failed" : "Succeeded" }}
           </td>
           <td v-if="billingEnabled" class="num">{{ formatUsdMicros(record.charged_usd_micros ?? 0) }}</td>
@@ -107,5 +107,47 @@ small {
 }
 .failed {
   color: var(--danger);
+}
+/* One block per request instead of columns, so the cost is visible without scrolling sideways */
+@media (max-width: 767px) {
+  thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  tr {
+    display: grid;
+    grid-template:
+      "project cost" auto
+      "key status" auto
+      "time time" auto / minmax(0, 1fr) auto;
+    gap: 0.375rem 1rem;
+    padding: 1rem var(--page-gutter);
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+  tbody td:is(td, :first-child, :last-child) {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .project {
+    grid-area: project;
+  }
+  .num {
+    grid-area: cost;
+  }
+  td.key {
+    grid-area: key;
+    white-space: normal;
+  }
+  .time {
+    grid-area: time;
+  }
+  .time::after {
+    content: " UTC";
+  }
+  .status {
+    grid-area: status;
+    text-align: right;
+  }
 }
 </style>

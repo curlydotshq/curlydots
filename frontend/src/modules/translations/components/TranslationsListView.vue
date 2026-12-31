@@ -11,12 +11,27 @@
             class="search-input"
             @input="emit('search-input')"
           />
-          <Button v-if="searchQuery" class="clear-search" icon="pi pi-times" aria-label="Clear search"
-            severity="secondary" text rounded size="small" @click="handleClearSearchClick" />
+          <Button
+            v-if="searchQuery"
+            class="clear-search"
+            icon="pi pi-times"
+            aria-label="Clear search"
+            severity="secondary"
+            text
+            rounded
+            size="small"
+            @click="handleClearSearchClick"
+          />
         </IconField>
       </div>
-      <Button label="Missing only" icon="pi pi-filter" severity="secondary" :outlined="!missingOnly"
-        :aria-pressed="missingOnly" @click="emit('toggle-missing')" />
+      <Button
+        label="Missing only"
+        icon="pi pi-filter"
+        severity="secondary"
+        :outlined="!missingOnly"
+        :aria-pressed="missingOnly"
+        @click="emit('toggle-missing')"
+      />
       <Button
         v-for="option in qaOptions"
         :key="option.severity"
@@ -49,7 +64,7 @@
 
     <div v-if="selectedKeys.length > 0" class="selection-bar" role="region" aria-label="Selected keys actions">
       <span class="selection-count">
-        {{ selectedKeys.length }} {{ selectedKeys.length === 1 ? 'key' : 'keys' }} selected
+        {{ selectedKeys.length }} {{ selectedKeys.length === 1 ? "key" : "keys" }} selected
       </span>
       <Button
         label="Translate with AI"
@@ -68,21 +83,27 @@
         @click="emit('clear-selection')"
       />
       <span v-if="pausedMessage" class="selection-paused">{{ pausedMessage }}</span>
-      <span v-else-if="!targetLanguages.length" class="selection-paused">Configure target languages in Project Settings first.</span>
+      <span v-else-if="!targetLanguages.length" class="selection-paused"
+        >Configure target languages in Project Settings first.</span
+      >
     </div>
 
     <div v-if="translateNotice" class="translate-notice" role="status">
       <i class="pi pi-check-circle" aria-hidden="true" />
       <span>{{ translateNotice }}</span>
-      <Button icon="pi pi-times" aria-label="Dismiss notice" severity="secondary" text rounded size="small" class="dismiss-banner" @click="emit('dismiss-notice')" />
+      <Button
+        icon="pi pi-times"
+        aria-label="Dismiss notice"
+        severity="secondary"
+        text
+        rounded
+        size="small"
+        class="dismiss-banner"
+        @click="emit('dismiss-notice')"
+      />
     </div>
 
-    <FirstUploadSteps
-      v-if="project && isProjectEmpty"
-      :project="project"
-      :error="error"
-      @refresh="emit('retry')"
-    />
+    <FirstUploadSteps v-if="project && isProjectEmpty" :project="project" :error="error" @refresh="emit('retry')" />
 
     <div v-else-if="isLoading && keys.length === 0" class="page-state">
       <ProgressSpinner />
@@ -102,13 +123,20 @@
     >
       <Button label="Clear search" severity="secondary" @click="handleClearSearchClick" />
     </EmptyState>
-    <EmptyState v-else-if="qaFilter && !keys.length" illustration="search"
+    <EmptyState
+      v-else-if="qaFilter && !keys.length"
+      illustration="search"
       :title="`No ${missingOnly ? 'matching ' : ''}translations with ${qaFilter}s`"
-      description="Resolved and dismissed findings disappear from this list.">
+      description="Resolved and dismissed findings disappear from this list."
+    >
       <Button label="Show all keys" severity="secondary" @click="emit('show-all')" />
     </EmptyState>
-    <EmptyState v-else-if="missingOnly && !keys.length" illustration="search"
-      title="No missing translations" description="No keys are missing target languages.">
+    <EmptyState
+      v-else-if="missingOnly && !keys.length"
+      illustration="search"
+      title="No missing translations"
+      description="No keys are missing target languages."
+    >
       <Button label="Show all keys" severity="secondary" @click="emit('toggle-missing')" />
     </EmptyState>
 
@@ -131,7 +159,9 @@
         <Column field="key" header="Key" sortable header-class="col-key" body-class="col-key">
           <template #body="{ data }">
             <button type="button" class="key-cell" @click.stop="emit('open-key', data)">
-              <span v-if="data.default_translation" class="default-translation" dir="auto">{{ data.default_translation }}</span>
+              <span v-if="data.default_translation" class="default-translation" dir="auto">{{
+                data.default_translation
+              }}</span>
               <span class="key-code">{{ data.key }}</span>
             </button>
           </template>
@@ -190,24 +220,25 @@
 </template>
 
 <script setup lang="ts">
-import LanguageTokenLabel from "../../../components/LanguageTokenLabel.vue"
+import Button from "primevue/button"
+import Column from "primevue/column"
+import DataTable from "primevue/datatable"
+import IconField from "primevue/iconfield"
+import InputIcon from "primevue/inputicon"
+import InputText from "primevue/inputtext"
+import Paginator from "primevue/paginator"
+import ProgressSpinner from "primevue/progressspinner"
+import Tag from "primevue/tag"
+import { computed } from "vue"
+
 import EmptyState from "../../../components/EmptyState.vue"
+import LanguageTokenLabel from "../../../components/LanguageTokenLabel.vue"
+import type { TranslationQaCountsData } from "../../../types/generated"
+import { isInteractiveRowClickTarget, pausedReasonMessage } from "../logic/actions"
+import { qaCountLabel } from "../logic/qa"
+import type { QaSeverity } from "../logic/qa"
+import type { Project, TranslationKey } from "../types"
 import FirstUploadSteps from "./FirstUploadSteps.vue"
-import { computed } from 'vue'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
-import InputText from 'primevue/inputtext'
-import Button from 'primevue/button'
-import Tag from 'primevue/tag'
-import ProgressSpinner from 'primevue/progressspinner'
-import Paginator from 'primevue/paginator'
-import { isInteractiveRowClickTarget, pausedReasonMessage } from '../logic/actions'
-import { qaCountLabel } from '../logic/qa'
-import type { QaSeverity } from '../logic/qa'
-import type { TranslationQaCountsData } from '../../../types/generated'
-import type { Project, TranslationKey } from '../types'
 
 interface Props {
   keys: TranslationKey[]
@@ -227,7 +258,7 @@ interface Props {
   isLoading: boolean
   error: string | null
   searchQuery: string
-  sortOrder: 'key_asc' | 'key_desc'
+  sortOrder: "key_asc" | "key_desc"
   currentPage: number
   totalRecords: number
   rowsPerPage: number
@@ -248,13 +279,24 @@ interface RowClickEvent {
 }
 
 interface Emits {
-  (event: 'update:searchQuery', value: string): void
-  (event: 'update:selectedKeys', value: TranslationKey[]): void
-  (event: 'search-input' | 'toggle-missing' | 'show-all' | 'retry' | 'clear-search' | 'retranslate-qa' | 'open-translate' | 'clear-selection' | 'dismiss-notice'): void
-  (event: 'toggle-qa', value: QaSeverity): void
-  (event: 'sort-change', value: SortEvent): void
-  (event: 'open-key', value: TranslationKey): void
-  (event: 'page-change', value: PageEvent): void
+  (event: "update:searchQuery", value: string): void
+  (event: "update:selectedKeys", value: TranslationKey[]): void
+  (
+    event:
+      | "search-input"
+      | "toggle-missing"
+      | "show-all"
+      | "retry"
+      | "clear-search"
+      | "retranslate-qa"
+      | "open-translate"
+      | "clear-selection"
+      | "dismiss-notice",
+  ): void
+  (event: "toggle-qa", value: QaSeverity): void
+  (event: "sort-change", value: SortEvent): void
+  (event: "open-key", value: TranslationKey): void
+  (event: "page-change", value: PageEvent): void
 }
 
 const props = defineProps<Props>()
@@ -263,34 +305,46 @@ const emit = defineEmits<Emits>()
 const pausedMessage = computed(() => pausedReasonMessage(props.aiPausedReason))
 
 const qaIcon = (severity: QaSeverity): string =>
-  severity === 'error' ? 'pi pi-times-circle' : 'pi pi-exclamation-triangle'
+  severity === "error" ? "pi pi-times-circle" : "pi pi-exclamation-triangle"
 
-const severityCounts = (counts: TranslationQaCountsData): [QaSeverity, number][] =>
-  [['error', counts.errors], ['warning', counts.warnings]]
+const severityCounts = (counts: TranslationQaCountsData): [QaSeverity, number][] => [
+  ["error", counts.errors],
+  ["warning", counts.warnings],
+]
 
 // A filter stays visible while it is active, even when its last finding was just resolved.
-const qaOptions = computed(() => (props.qa ? severityCounts(props.qa) : [])
-  .filter(([severity, count]) => count > 0 || props.qaFilter === severity)
-  .map(([severity, count]) => ({ severity, label: qaCountLabel(count, severity) })))
+const qaOptions = computed(() =>
+  (props.qa ? severityCounts(props.qa) : [])
+    .filter(([severity, count]) => count > 0 || props.qaFilter === severity)
+    .map(([severity, count]) => ({ severity, label: qaCountLabel(count, severity) })),
+)
 
 const hasFindings = computed(() => props.keys.some((key) => key.qa.length > 0))
 
-const rows = computed(() => props.keys.map((key) => ({
-  ...key,
-  checks: key.qa.flatMap((counts) => severityCounts(counts)
-    .filter(([, count]) => count > 0)
-    .map(([severity, count]) => ({ language: counts.language ?? '', severity, label: qaCountLabel(count, severity) }))),
-  missing: props.targetLanguages.filter((target) => !key.languages.includes(target)),
-})))
+const rows = computed(() =>
+  props.keys.map((key) => ({
+    ...key,
+    checks: key.qa.flatMap((counts) =>
+      severityCounts(counts)
+        .filter(([, count]) => count > 0)
+        .map(([severity, count]) => ({
+          language: counts.language ?? "",
+          severity,
+          label: qaCountLabel(count, severity),
+        })),
+    ),
+    missing: props.targetLanguages.filter((target) => !key.languages.includes(target)),
+  })),
+)
 
 const searchQueryModel = computed({
   get: (): string => props.searchQuery,
-  set: (value: string): void => emit('update:searchQuery', value),
+  set: (value: string): void => emit("update:searchQuery", value),
 })
 
 const selectionModel = computed({
   get: (): TranslationKey[] => props.selectedKeys,
-  set: (value: TranslationKey[]): void => emit('update:selectedKeys', value),
+  set: (value: TranslationKey[]): void => emit("update:selectedKeys", value),
 })
 
 const handleRowClick = (event: RowClickEvent): void => {
@@ -298,12 +352,12 @@ const handleRowClick = (event: RowClickEvent): void => {
     return
   }
 
-  emit('open-key', event.data)
+  emit("open-key", event.data)
 }
 
 const handleClearSearchClick = (): void => {
-  emit('update:searchQuery', '')
-  emit('clear-search')
+  emit("update:searchQuery", "")
+  emit("clear-search")
 }
 </script>
 
@@ -429,18 +483,55 @@ const handleClearSearchClick = (): void => {
   width: 6.25rem;
 }
 
+/* One block per key instead of columns. The header keeps select all and sorting. */
 @media (max-width: 767px) {
-  .translations-table :deep(.col-key) {
-    min-width: 9rem;
+  .translations-table :deep(tr) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.625rem 1rem;
+    padding: 1rem var(--page-gutter);
+    border-bottom: 1px solid var(--p-content-border-color);
   }
 
-  .translations-table :deep(.col-coverage),
-  .translations-table :deep(.col-checks) {
-    min-width: 0;
-  }
-
-  .translations-table :deep(.col-context) {
+  .translations-table :deep(tr > :is(.col-select, .col-key, .col-coverage, .col-checks, .col-context)) {
+    grid-column: 2;
     width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .translations-table :deep(tr > .col-select) {
+    grid-column: 1;
+  }
+
+  .translations-table :deep(tr > :is(th.col-coverage, th.col-checks, th.col-context)) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .translations-table :deep(:is(td.col-checks:not(:has(.coverage)), td.col-context:has(.pi-minus))) {
+    display: none;
+  }
+
+  .translations-table :deep(td.col-context) {
+    color: var(--p-text-muted-color);
+    font-size: 0.875rem;
+  }
+
+  .translations-table :deep(td.col-context)::after {
+    content: " Context";
+  }
+
+  .key-cell {
+    width: 100%;
+  }
+
+  /* A near miss would open the key instead of selecting it */
+  .translations-table :deep(.p-checkbox-input) {
+    inset: -0.75rem;
+    width: auto;
+    height: auto;
   }
 }
 

@@ -161,6 +161,8 @@ For `no-body-capture`, allow routine access metadata such as User-Agent only.
 Exclude request bodies, raw header dumps, cookies, Authorization and key-bearing
 headers from edge, ingress and error logs. Check error reporting settings and
 probe with synthetic markers before attesting. Never put keys in URLs or metadata.
+The application's own error reports (`config/sentry.php`) pass `ErrorEventScrubber`,
+which removes keys, request headers, bodies and query strings, and database values.
 
 Run `php artisan ai-credentials:check` in each web and worker deployment before it
 takes traffic, for example as an init container. It also connects to each provider with

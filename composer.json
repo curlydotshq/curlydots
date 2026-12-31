@@ -24,6 +24,7 @@
         "league/flysystem-aws-s3-v3": "^3.0",
         "martinpham/laravel-type-generator": "^1.5.9",
         "prism-php/prism": "^0.103.0",
+        "sentry/sentry-laravel": "^4.32",
         "spatie/laravel-data": "^4.18",
         "spatie/laravel-typescript-transformer": "^3.3.0",
         "symfony/yaml": "^8.0"

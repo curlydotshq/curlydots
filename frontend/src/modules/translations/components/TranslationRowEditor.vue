@@ -56,15 +56,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import Tag from 'primevue/tag'
-import Textarea from 'primevue/textarea'
-import LanguageTokenLabel from '../../../components/LanguageTokenLabel.vue'
-import { parseLanguageToken } from '../../projects/languageTokens'
-import type { TranslationQaFindingData } from '../../../types/generated'
-import TranslationHistoryTable from './TranslationHistoryTable.vue'
-import TranslationQaFindings from './TranslationQaFindings.vue'
-import type { TranslationLanguage } from '../types'
+import Tag from "primevue/tag"
+import Textarea from "primevue/textarea"
+import { computed } from "vue"
+
+import LanguageTokenLabel from "../../../components/LanguageTokenLabel.vue"
+import type { TranslationQaFindingData } from "../../../types/generated"
+import { parseLanguageToken } from "../../projects/languageTokens"
+import type { TranslationLanguage } from "../types"
+import TranslationHistoryTable from "./TranslationHistoryTable.vue"
+import TranslationQaFindings from "./TranslationQaFindings.vue"
 
 interface Props {
   translation: TranslationLanguage
@@ -76,22 +77,24 @@ interface Props {
 }
 
 interface Emits {
-  (event: 'update:modelValue', value: string): void
-  (event: 'clear-error' | 'toggle-history'): void
-  (event: 'dismiss-finding', finding: TranslationQaFindingData, isDismissed: boolean): void
+  (event: "update:modelValue", value: string): void
+  (event: "clear-error" | "toggle-history"): void
+  (event: "dismiss-finding", finding: TranslationQaFindingData, isDismissed: boolean): void
 }
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
 
-const openFindingIds = computed(() => props.translation.qa_findings
-  .filter((finding) => !finding.is_dismissed)
-  .map((finding) => `finding-${finding.id}`).join(' '))
+const openFindingIds = computed(() =>
+  props.translation.qa_findings
+    .filter((finding) => !finding.is_dismissed)
+    .map((finding) => `finding-${finding.id}`)
+    .join(" "),
+)
 
-const formatHistoryDate = (date: string | null): string =>
-  date ? new Date(date).toLocaleString() : '—'
+const formatHistoryDate = (date: string | null): string => (date ? new Date(date).toLocaleString() : "—")
 
-const currentVersionTooltip = (date: TranslationLanguage['latest_created_at']): string =>
+const currentVersionTooltip = (date: TranslationLanguage["latest_created_at"]): string =>
   `Created ${formatHistoryDate(date)}`
 
 const displayVersion = (version: number): number => version + 1
@@ -173,8 +176,7 @@ const languageTag = (token: string): string => parseLanguageToken(token)?.langua
   color: var(--p-primary-color);
   cursor: pointer;
   font-size: 0.8125rem;
-  margin-top: 0.5rem;
-  padding: 0;
+  padding: 0.5rem 0;
   text-decoration: underline;
 }
 

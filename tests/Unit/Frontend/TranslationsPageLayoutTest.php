@@ -143,6 +143,6 @@ test('translations list view clear search uses dedicated click handler', functio
 
     $scriptContents = Str::between($fileContents, '<script setup lang="ts">', '</script>');
     expect($scriptContents)->toContain('const handleClearSearchClick = (): void => {');
-    expect($scriptContents)->toContain("emit('update:searchQuery', '')");
-    expect($scriptContents)->toContain("emit('clear-search')");
+    expect($scriptContents)->toContain('emit("update:searchQuery", "")');
+    expect($scriptContents)->toContain('emit("clear-search")');
 });

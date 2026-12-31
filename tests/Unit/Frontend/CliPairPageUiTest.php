@@ -23,7 +23,7 @@ test('cli pair page uses all teams and renders user name inline with title', fun
 
     expect($scriptContents)->toContain('const availableTeams = computed(() => teamsStore.teams)');
     expect($scriptContents)->toContain('const hasAvailableTeams = computed(() => availableTeams.value.length > 0)');
-    expect($scriptContents)->toContain("import Avatar from 'primevue/avatar'");
+    expect($scriptContents)->toContain('import Avatar from "primevue/avatar"');
     expect($scriptContents)->toContain('const userInitials = computed(() => {');
     expect($scriptContents)->not->toContain('ownerTeams');
 

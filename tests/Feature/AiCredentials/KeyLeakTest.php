@@ -33,6 +33,7 @@ use App\Modules\AiUsage\Services\AiUsageRecorder;
 use App\Modules\Projects\Data\ProjectSettingsData;
 use App\Modules\Projects\Services\ProjectSettingsService;
 use App\Modules\Teams\Data\TeamData;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Queue\Events\Looping;
@@ -40,13 +41,24 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\TransientToken;
 use Monolog\Formatter\NormalizerFormatter;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Handler\SlackWebhookHandler;
 use Monolog\Handler\TestHandler;
 use Monolog\LogRecord;
+use Sentry\ClientBuilder;
+use Sentry\Event;
+use Sentry\EventHint;
+use Sentry\Laravel\ServiceProvider as SentryServiceProvider;
+use Sentry\Options;
+use Sentry\Serializer\PayloadSerializer;
+use Sentry\Transport\Result;
+use Sentry\Transport\ResultStatus;
+use Sentry\Transport\TransportInterface;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\CliDumper;
 use Tests\Feature\AiCredentials\Fixtures\JobCarryingCredentials;
@@ -433,9 +445,70 @@ test('the MCP server exposes nothing about the key', function () {
     $server->resource(ProjectGuidelinesResource::class, ['projectId' => $project->public_id])->assertOk()->assertDontSee($forbidden);
 });
 
+test('error reports carry no key, database value, header, body or query string', function () {
+    $transport = new class implements TransportInterface
+    {
+        /** @var list<Event> */
+        public array $events = [];
+
+        public function send(Event $event): Result
+        {
+            $this->events[] = $event;
+
+            return new Result(ResultStatus::success(), $event);
+        }
+
+        public function close(?int $timeout = null): Result
+        {
+            return new Result(ResultStatus::success());
+        }
+    };
+    $scrub = config('sentry.before_send');
+    $unscrubbedRequest = [];
+    config([
+        'sentry.dsn' => 'https://public@errors.invalid/1',
+        'sentry.before_send' => function (Event $event, ?EventHint $hint) use ($scrub, &$unscrubbedRequest): Event {
+            $unscrubbedRequest = $event->getRequest();
+
+            return $scrub($event, $hint);
+        },
+    ]);
+    app()->resolving(ClientBuilder::class, fn (ClientBuilder $builder) => $builder->setTransport($transport));
+    app()->register(SentryServiceProvider::class, force: true);
+
+    // Generated, because a report quotes the source lines around the error.
+    [$email, $header, $bearer, $query, $body] = array_map(fn (): string => Str::random(24), range(1, 5));
+
+    Route::post('/failing', function () use ($email): never {
+        $key = app(TeamAiKeyVault::class)->reveal($this->stored)->reveal();
+        try {
+            DB::table('users')->insert(['email' => $email, 'no_such_column' => 1]);
+        } catch (QueryException $exception) {
+            throw new RuntimeException("Provider rejected {$key}", 0, $exception);
+        }
+    });
+
+    $this->withHeaders(['x-api-key' => $header, 'Authorization' => "Bearer {$bearer}"])
+        ->postJson("/failing?token={$query}", ['text' => $body])
+        ->assertServerError();
+
+    expect($transport->events)->toHaveCount(1)
+        ->and($unscrubbedRequest)->toHaveKeys(['headers', 'query_string']);
+    $event = $transport->events[0];
+    $sent = (new PayloadSerializer(new Options(['dsn' => 'https://public@errors.invalid/1'])))->serialize($event);
+
+    expect($event->getExceptions()[0]->getValue())->toBe('Provider rejected [redacted]')
+        ->and($event->getExceptions()[1]->getValue())->toStartWith('SQLSTATE[')->toContain('insert into')
+        ->and($event->getRequest())->toBe(['method' => 'POST', 'url' => 'http://localhost/failing']);
+
+    foreach ([LEAK_CANARY, $email, $header, $bearer, $query, $body] as $private) {
+        expect($sent)->not->toContain($private);
+    }
+});
+
 test('no package that records HTTP requests, jobs or exceptions is installed without a decision about keys', function () {
     $recorders = [
-        'laravel/telescope', 'laravel/pulse', 'laravel/nightwatch', 'sentry/sentry-laravel', 'bugsnag/bugsnag-laravel',
+        'laravel/telescope', 'laravel/pulse', 'laravel/nightwatch', 'bugsnag/bugsnag-laravel',
         'spatie/laravel-ray', 'spatie/laravel-ignition', 'spatie/laravel-flare', 'barryvdh/laravel-debugbar', 'itsgoingd/clockwork',
         'rollbar/rollbar-laravel', 'honeybadger-io/honeybadger-laravel', 'inspector-apm/inspector-laravel',
     ];

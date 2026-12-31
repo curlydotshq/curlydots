@@ -288,6 +288,42 @@ kbd {
   border-radius: var(--p-content-border-radius);
 }
 
+.p-message-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* iOS Safari zooms the page when a focused field has text under 16px */
+@media (pointer: coarse) {
+  .p-inputtext,
+  .p-textarea {
+    font-size: 1rem !important;
+  }
+
+  .p-button-sm {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .p-dialog {
+    max-width: 95vw;
+  }
+
+  /* First, previous, five pages, next and last fit on one line */
+  .app-page .p-paginator {
+    padding-inline: 0.25rem;
+  }
+
+  .app-page :is(.p-paginator-content, .p-paginator-pages) {
+    gap: 0;
+  }
+
+  .app-page .p-paginator button {
+    min-width: min(2.25rem, 10vw);
+  }
+}
+
 .p-dialog-header {
   border-bottom: 1px solid var(--p-content-border-color);
 }

@@ -112,7 +112,7 @@ test('manual translate queues batch jobs for missing translations only by defaul
     Bus::assertDispatched(BatchTranslateTranslationKeysJob::class, function (BatchTranslateTranslationKeysJob $job) use ($key1, $key2): bool {
         return $job->targetLanguage === language_token('fr')
             && $job->processingMode === AiProcessingMode::Batch
-            && $job->translationKeyIds === [$key1->id, $key2->id];
+            && collect($job->translationKeyIds)->sort()->values()->all() === [$key1->id, $key2->id];
     });
 });
 

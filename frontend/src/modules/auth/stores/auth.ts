@@ -1,5 +1,6 @@
 import { defineStore } from "pinia"
 
+import { trackStep } from "../../../analytics"
 import api, { isApiError } from "../../../api"
 import queryClient from "../../../queryClient"
 import useProjectsStore from "../../projects"
@@ -172,6 +173,7 @@ const useAuthStore = defineStore("auth", {
             password_confirmation: passwordConfirmation,
           },
         })
+        trackStep("Signed up with email")
         await this.fetchUser()
       } catch (error) {
         this.handleError(error)
@@ -283,23 +285,17 @@ const useAuthStore = defineStore("auth", {
           this.errors = data.errors || {}
           if (data.message && !data.errors) {
             this.errors = {
-              message: [
-                data.message,
-              ],
+              message: [data.message],
             }
           }
         } else if (error.response.status === 429) {
           this.errors = {
-            message: [
-              "Too many attempts. Please try again later.",
-            ],
+            message: ["Too many attempts. Please try again later."],
           }
         }
       } else {
         this.errors = {
-          message: [
-            "Connection failed. Please check your internet.",
-          ],
+          message: ["Connection failed. Please check your internet."],
         }
       }
     },

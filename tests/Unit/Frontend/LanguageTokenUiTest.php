@@ -269,7 +269,7 @@ test('language token renderer is reused in translated language list, remove moda
 
     expect($translationTemplateContents)->toContain('<LanguageTokenLabel');
     expect($translationTemplateContents)->toContain(':token="translation.language_code"');
-    expect($translationScriptContents)->toContain("import LanguageTokenLabel from '../../../components/LanguageTokenLabel.vue'");
+    expect($translationScriptContents)->toContain('import LanguageTokenLabel from "../../../components/LanguageTokenLabel.vue"');
 });
 
 test('custom language select path always normalizes user input to private-use tags', function () {

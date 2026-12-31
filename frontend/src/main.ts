@@ -6,7 +6,9 @@ import PrimeVue from "primevue/config"
 import { createApp } from "vue"
 import { startViewTransition, ViewTransitionsPlugin as viewTransitionsPlugin } from "vue-view-transitions"
 
+import startAnalytics from "./analytics"
 import App from "./App.vue"
+import startErrorTracking from "./errorTracking"
 import queryClient from "./queryClient"
 import router from "./router"
 import theme from "./theme"
@@ -14,6 +16,9 @@ import theme from "./theme"
 const pinia = createPinia()
 
 const app = createApp(App)
+
+startErrorTracking(app)
+startAnalytics(router)
 
 app.use(router)
 app.use(pinia)

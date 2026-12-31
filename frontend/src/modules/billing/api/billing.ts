@@ -1,3 +1,4 @@
+import { trackStep } from "../../../analytics"
 import api, { isApiError } from "../../../api"
 import type {
   BillingCancellationPreviewData,
@@ -66,8 +67,13 @@ const startCheckout = async (
   teamSlug: string,
   kind: Order["kind"],
   request: OrderRequest & OrderConfirmation,
-): Promise<BillingRedirectData> =>
-  api.post(`api/teams/${teamSlug}/billing/${kind}-checkout`, { json: request }).json<BillingRedirectData>()
+): Promise<BillingRedirectData> => {
+  const redirect = await api
+    .post(`api/teams/${teamSlug}/billing/${kind}-checkout`, { json: request })
+    .json<BillingRedirectData>()
+  trackStep(kind === "plan" ? "Opened plan checkout" : "Opened credit checkout")
+  return redirect
+}
 
 const openPortal = async (teamSlug: string): Promise<BillingRedirectData> =>
   api.post(`api/teams/${teamSlug}/billing/portal`).json<BillingRedirectData>()
@@ -112,4 +118,18 @@ const billingErrorMessage = (error: unknown, fallback: string): string => {
 }
 
 export type { BillingInterval, BillingDetails, BuyerDetails, OrderConfirmation, ContractDeclarationForm }
-export { billingErrorMessage, fetchBilling, fetchTaxRate, fetchBillingDetails, updateBillingDetails, startCheckout, openPortal, fetchContractInvoice, fetchCancellationPreview, cancelSubscription, resumeSubscription, declareContract, confirmDeclaration }
+export {
+  billingErrorMessage,
+  fetchBilling,
+  fetchTaxRate,
+  fetchBillingDetails,
+  updateBillingDetails,
+  startCheckout,
+  openPortal,
+  fetchContractInvoice,
+  fetchCancellationPreview,
+  cancelSubscription,
+  resumeSubscription,
+  declareContract,
+  confirmDeclaration,
+}
