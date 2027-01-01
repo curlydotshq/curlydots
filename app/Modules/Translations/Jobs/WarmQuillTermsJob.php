@@ -19,7 +19,7 @@ final class WarmQuillTermsJob implements ShouldBeUnique, ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable;
 
     /** Mostly tries that found Quill busy. The jobs table counts no further than 255. */
-    public int $tries = 200;
+    public int $tries = 150;
 
     public int $maxExceptions = 3;
 
@@ -47,18 +47,17 @@ final class WarmQuillTermsJob implements ShouldBeUnique, ShouldQueue
         $texts = $values->getLatestTranslationsForProjectLanguage($project, $this->language)
             ->map(static fn (object $value): string => (string) $value->translation_value)->all();
         $more = false;
+        $retryDelay = 1;
         try {
             $terms->extractMeaningful($project, $texts, $this->language, more: $more);
         } catch (QuillBusyException) {
-            if ($this->attempts() < $this->tries) {
-                // At most 60 seconds: ai-worker:keep-awake keeps the server awake for jobs due in 90.
-                $this->release(min(60, 15 * $this->attempts()));
-            }
-
-            return;
+            $more = true;
+            // At most 60 seconds: ai-worker:keep-awake keeps the server awake for jobs due in 90.
+            $retryDelay = min(60, 15 * $this->attempts());
         }
-        if ($more && $this->attempts() < $this->tries) {
-            $this->release(1);
+        // The sync connection drops released jobs but keeps their unique lock.
+        if ($more && $this->attempts() < $this->tries && $this->job?->getConnectionName() !== 'sync') {
+            $this->release($retryDelay);
         }
     }
 }

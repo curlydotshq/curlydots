@@ -23,13 +23,17 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /** Mostly tries that found Quill busy. The jobs table counts no further than 255. */
-    public int $tries = 200;
+    /**
+     * Mostly tries that found Quill busy. Only handle() checks this, because the worker follows
+     * retryUntil() instead: a job whose worker keeps being killed comes back every 6 minutes until
+     * then. Together they must stay below 255, the most the jobs table can count.
+     */
+    public int $tries = 150;
 
     public int $maxExceptions = 5;
 
-    /** @var list<int> */
-    public array $backoff = [30, 120, 300];
+    /** @var list<int> At most 60 seconds: ai-worker:keep-awake keeps the server awake for jobs due in 90. */
+    public array $backoff = [30, 60];
 
     public int $timeout = 300;
 
@@ -50,7 +54,7 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
 
     public function retryUntil(): Carbon
     {
-        return now()->addDay();
+        return now()->addHours(6);
     }
 
     public function uniqueId(): string
@@ -75,7 +79,6 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
             $glossaryService->prepareFromExisting($project, $this->sourceLanguage, $this->targetLanguage, $more);
         } catch (QuillBusyException) {
             $more = true;
-            // At most 60 seconds: ai-worker:keep-awake keeps the server awake for jobs due in 90.
             $retryDelay = min(60, 15 * $this->attempts());
         }
         // The sync connection drops released jobs, and the checks below with them.

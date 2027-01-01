@@ -131,19 +131,31 @@ test('a run does not start while another process runs Quill, and waits only as l
     fclose($otherRun);
 })->with([0, 10]);
 
-test('a worker process that holds the lock keeps others out until it ends, also when it is killed', function () {
-    $otherRun = quillRunOfAnotherProcess();
-    fclose($otherRun);
-    $holder = new Process([PHP_BINARY, '-r', '$f = fopen($argv[1], "c"); flock($f, LOCK_EX); echo "locked"; sleep(30);', storage_path('framework/quill.lock')]);
-    $holder->start();
-    $holder->waitUntil(fn (string $type, string $output): bool => str_contains($output, 'locked'));
+test('the run of a killed worker keeps others out until it ends too', function () {
+    fclose(quillRunOfAnotherProcess());
+    $worker = new Process([PHP_BINARY, '-r', <<<'PHP'
+        $lock = fopen($argv[1], 'c');
+        flock($lock, LOCK_EX);
+        $run = proc_open(['sleep', '30'], [], $pipes);
+        echo proc_get_status($run)['pid'].PHP_EOL;
+        sleep(30);
+        PHP, storage_path('framework/quill.lock')]);
+    $worker->start();
+    $worker->waitUntil(fn (string $type, string $output): bool => str_contains($output, PHP_EOL));
+    $runId = (int) $worker->getOutput();
     $this->mock(QuillRunner::class)->shouldReceive('run')->once()->andReturn([[['project', 'projects']]]);
     $project = Project::factory()->create();
     $service = app(TermExtractionService::class);
 
+    $worker->signal(SIGKILL);
+    while ($worker->isRunning()) {
+        usleep(10_000);
+    }
     expect(fn () => $service->extractMeaningful($project, ['Projects'], 'en'))->toThrow(QuillBusyException::class);
-    $holder->stop(0, SIGKILL);
-    expect($service->extractMeaningful($project, ['Projects'], 'en'))->toBe([['project']]);
+
+    posix_kill($runId, SIGKILL);
+    // The wait covers the moment the system needs to end the process.
+    expect($service->extractMeaningful($project, ['Projects'], 'en', waitSeconds: 5))->toBe([['project']]);
 });
 
 test('a run that waited uses the terms the other run found', function () {
@@ -215,7 +227,7 @@ test('a glossary job that finds Quill busy leaves its worker at once and comes b
     Sleep::assertNeverSlept();
     Queue::assertNothingPushed();
     fclose($otherRun);
-})->with([WarmQuillTermsJob::class, RunInitialImportAnalysisJob::class])->with([[1, 15], [20, 60], [199, 60]]);
+})->with([WarmQuillTermsJob::class, RunInitialImportAnalysisJob::class])->with([[1, 15], [20, 60], [149, 60]]);
 
 test('a glossary job that made progress goes on after a second', function (string $jobClass) {
     Queue::fake();
@@ -240,4 +252,24 @@ test('imported translations are checked without a glossary when the import job c
     $job->assertNotReleased();
     Queue::assertPushed(CheckTranslationQualityJob::class);
     fclose($otherRun);
-})->with(['last try' => [200, 'database'], 'sync connection' => [1, 'sync']]);
+})->with(['last try' => [150, 'database'], 'sync connection' => [1, 'sync']]);
+
+test('a glossary job does not release itself on the sync connection, which would keep its unique lock', function () {
+    $job = glossaryJob(WarmQuillTermsJob::class);
+    (fn () => $this->connectionName = 'sync')->call($job->job);
+    $otherRun = quillRunOfAnotherProcess();
+
+    app()->call([$job, 'handle']);
+
+    $job->assertNotReleased();
+    fclose($otherRun);
+});
+
+test('an import job comes back while the server is awake and cannot exceed what the jobs table counts', function () {
+    $this->freezeTime();
+    $job = glossaryJob(RunInitialImportAnalysisJob::class);
+    $triesOfKilledWorkers = (int) ceil(now()->diffInSeconds($job->retryUntil()) / config('queue.connections.database.retry_after'));
+
+    expect(max($job->backoff))->toBeLessThanOrEqual(60)
+        ->and($job->tries + $triesOfKilledWorkers)->toBeLessThan(255);
+});
