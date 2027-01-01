@@ -33,7 +33,7 @@ import GithubWebhookLogsSection from "../components/GithubWebhookLogsSection.vue
 import SyncRunsLogsSection from "../components/SyncRunsLogsSection.vue"
 
 const rail = [
-  { id: "ai-requests", label: "AI Requests", icon: "pi-language" },
+  { id: "ai-requests", label: "AI Requests", icon: "pi-server" },
   { id: "github-webhooks", label: "GitHub Webhooks", icon: "pi-send" },
   { id: "sync-runs", label: "Sync & PR Runs", icon: "pi-sync" },
 ] as const
