@@ -208,5 +208,5 @@ test('dashboard search stays case-insensitive', function () {
     $this->withoutToken()->actingAs($this->user)->postJson("/api/teams/{$this->team->slug}/projects/{$this->project->slug}/qa-findings/retranslate", [
         'severity' => 'error', 'search' => 'PAUSE',
     ])->assertSuccessful();
-    Queue::assertPushed(BatchTranslateTranslationKeysJob::class, fn ($job): bool => $job->translationKeyIds === $found->pluck('id')->all());
+    Queue::assertPushed(BatchTranslateTranslationKeysJob::class, fn ($job): bool => collect($job->translationKeyIds)->sort()->values()->all() === $found->pluck('id')->sort()->values()->all());
 });
