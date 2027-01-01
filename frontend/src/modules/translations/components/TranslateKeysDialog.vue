@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="localVisible"
     modal
-    header="Translate with AI"
+    header="Retranslate selected keys"
     :closable="!pending"
     :dismissable-mask="!pending"
     :close-on-escape="!pending"
@@ -69,7 +69,6 @@
       <Button
         type="button"
         label="Translate"
-        icon="pi pi-sparkles"
         :loading="pending"
         :disabled="!canSubmit || pending"
         @click="handleSubmit"
@@ -110,7 +109,7 @@ const emit = defineEmits<{
   submit: [payload: SubmitPayload]
 }>()
 
-const mode = ref<TranslateKeysMode>("missing_only")
+const mode = ref<TranslateKeysMode>("overwrite_ai")
 const languageScope = ref<"all" | "selected">("all")
 const selectedLanguages = ref<string[]>([])
 
@@ -118,7 +117,7 @@ watch(
   () => props.visible,
   (visible) => {
     if (visible) {
-      mode.value = "missing_only"
+      mode.value = "overwrite_ai"
       languageScope.value = "all"
       selectedLanguages.value = [...props.targetLanguages]
     }

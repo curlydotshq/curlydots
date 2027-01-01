@@ -67,8 +67,7 @@
         {{ selectedKeys.length }} {{ selectedKeys.length === 1 ? "key" : "keys" }} selected
       </span>
       <Button
-        label="Translate with AI"
-        icon="pi pi-sparkles"
+        label="Retranslate selected keys"
         size="small"
         :loading="isTranslating"
         :disabled="!targetLanguages.length || Boolean(aiPausedReason) || isTranslating"
