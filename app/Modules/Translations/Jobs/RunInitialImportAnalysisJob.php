@@ -68,7 +68,7 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
         $more = false;
         $glossaryService->prepareFromExisting($project, $this->sourceLanguage, $this->targetLanguage, $more);
         if ($more && $this->attempts() < $this->tries) {
-            $this->release(1);
+            $this->release(30);
 
             return;
         }

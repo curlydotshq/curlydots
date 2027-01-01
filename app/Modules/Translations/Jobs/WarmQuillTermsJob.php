@@ -45,7 +45,7 @@ final class WarmQuillTermsJob implements ShouldBeUnique, ShouldQueue
         $more = false;
         $terms->extractMeaningful($project, $texts, $this->language, more: $more);
         if ($more && $this->attempts() < $this->tries) {
-            $this->release(1);
+            $this->release(30);
         }
     }
 }
