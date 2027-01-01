@@ -343,7 +343,7 @@ class BatchTranslateTranslationKeysJob implements ShouldQueue
             $this->markActive();
             $this->captureTargetVersions();
             $startedAt = $this->now();
-            app(TranslationGlossaryService::class)->prepare($translationKeys, $this->defaultLanguage, $this->targetLanguage);
+            app(TranslationGlossaryService::class)->prepare($translationKeys, $this->defaultLanguage, $this->targetLanguage, waitForQuill: $this->syncRunId === null);
             if ($this->processingMode === AiProcessingMode::Batch) {
                 $this->submitBatch($translationKeyIds, $translationKeys, $aiTranslationService, $translationValueRepository, $translationDispatchLockService, $aiTranslationBatchService ?? app(AiTranslationBatchService::class), $startedAt);
             } else {

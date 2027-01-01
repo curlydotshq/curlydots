@@ -9,6 +9,8 @@ use Symfony\Component\Process\Process;
 
 class QuillRunner
 {
+    public const TIMEOUT_SECONDS = 35;
+
     /**
      * @param  list<string>  $texts
      * @return list<list<array{string, string}>|null> Null marks an isolated inference failure.
@@ -35,7 +37,7 @@ class QuillRunner
         $env = array_fill_keys(array_keys(getenv() + $_SERVER + $_ENV), false);
         $env['OPENBLAS_NUM_THREADS'] = '1';
         $input = json_encode($batch, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-        $process = new Process([$python, '-IB', base_path('nlp/quill.py'), $language], base_path(), $env, $input, 35);
+        $process = new Process([$python, '-IB', base_path('nlp/quill.py'), $language], base_path(), $env, $input, self::TIMEOUT_SECONDS);
         try {
             $process->run();
         } catch (ProcessTimedOutException) {

@@ -4,6 +4,7 @@ namespace App\Modules\Translations\Services;
 
 use App\Models\Project;
 use App\Modules\Projects\Services\LanguageTokenService;
+use App\Modules\Translations\Exceptions\QuillBusyException;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -47,11 +48,14 @@ class TermExtractionService
      *
      * @param  array<array-key, string>  $texts
      * @param  array<string, string>  $aliases
+     * @param  int  $waitSeconds  How long to wait for a Quill run of another process.
      * @return array<array-key, list<string>>|null Terms under the same keys as the given texts.
+     *
+     * @throws QuillBusyException
      */
-    public function extractMeaningful(Project $project, array $texts, string $language, array &$aliases = [], bool &$more = false): ?array
+    public function extractMeaningful(Project $project, array $texts, string $language, array &$aliases = [], bool &$more = false, int $waitSeconds = 0): ?array
     {
-        return $this->quill->extract($project, $texts, $this->languageTokenService->bcp47Tag($language), $aliases, more: $more);
+        return $this->quill->extract($project, $texts, $this->languageTokenService->bcp47Tag($language), $aliases, more: $more, waitSeconds: $waitSeconds);
     }
 
     /**

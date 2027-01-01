@@ -14,6 +14,7 @@ use App\Modules\AiUsage\Exceptions\UnpricedPlatformModelException;
 use App\Modules\Projects\Services\LanguageCatalogService;
 use App\Modules\Projects\Services\LanguageTokenService;
 use App\Modules\Projects\Services\ProjectSettingsService;
+use App\Modules\Translations\Exceptions\QuillBusyException;
 use App\Modules\Translations\Exceptions\RateLimitException;
 use App\Modules\Translations\Jobs\WarmQuillTermsJob;
 use App\Modules\Translations\Models\TranslationGlossary;
@@ -75,6 +76,9 @@ class TranslationGlossaryService
     /** No request starts and no lock is waited for later than this, so the job keeps its time for translating. */
     private const PREPARE_SECONDS = 45;
 
+    /** How long a translation waits for the Quill run of another job. With a full run of its own it still fits PREPARE_SECONDS. */
+    private const QUILL_WAIT_SECONDS = 10;
+
     /** Longer than the job may run (300 s), so that a lock never ends while its request is still open, and with PREPARE_SECONDS shorter than the queue waits before a retry (360 s). */
     private const LOCK_SECONDS = 310;
 
@@ -126,6 +130,8 @@ TXT;
      * Mines recurring domain terms from already-translated texts (e.g. after an initial
      * catalog import) and stores generated glossary entries so future translations and AI
      * terminology checks share the project's established wording.
+     *
+     * @throws QuillBusyException
      */
     public function prepareFromExisting(Project $project, string $sourceLanguage, string $targetLanguage, bool &$more = false): void
     {
@@ -167,6 +173,8 @@ TXT;
                         $this->settleTerms($project, $glossary, $openTerms, [], $existingTranslations);
                     }
                 });
+        } catch (QuillBusyException $exception) {
+            throw $exception;
         } catch (AiSpendNotAllowedException|AiSpendReservationRefusedException|AiCredentialsUnavailableException|UnpricedPlatformModelException|RateLimitException|LockTimeoutException) {
             // Credit or credential limits stop glossary generation without failing the import pipeline.
         } catch (Throwable $exception) {
@@ -179,8 +187,9 @@ TXT;
      * keys do not start a request. Any failure leaves the keys to be translated without it.
      *
      * @param  Collection<int, TranslationKey>  $translationKeys
+     * @param  bool  $waitForQuill  Whether the job has time to wait for the Quill run of another one.
      */
-    public function prepare(Collection $translationKeys, string $sourceLanguage, string $targetLanguage): void
+    public function prepare(Collection $translationKeys, string $sourceLanguage, string $targetLanguage, bool $waitForQuill = true): void
     {
         $deadline = microtime(true) + self::PREPARE_SECONDS;
 
@@ -196,7 +205,11 @@ TXT;
                     $sourceLanguage,
                     $targetLanguage,
                     $deadline,
+                    $waitForQuill,
                 );
+            } catch (QuillBusyException) {
+                // These translations go on without new terms. The next ones find them.
+                WarmQuillTermsJob::dispatch((int) $keys->firstOrFail()->project_id, $sourceLanguage);
             } catch (AiSpendNotAllowedException|AiSpendReservationRefusedException|AiCredentialsUnavailableException|UnpricedPlatformModelException|RateLimitException|LockTimeoutException) {
                 // The translations meet the same obstacle and report it, or run without suggestions.
             } catch (Throwable $exception) {
@@ -257,10 +270,11 @@ TXT;
     /**
      * @param  list<string>  $keys
      */
-    private function prepareProject(Project $project, array $keys, string $sourceLanguage, string $targetLanguage, float $deadline): void
+    private function prepareProject(Project $project, array $keys, string $sourceLanguage, string $targetLanguage, float $deadline, bool $waitForQuill): void
     {
         $aliases = [];
-        [$textsByTerm, $wanted, $humanTerms] = $this->uncoveredTerms($project, $keys, $sourceLanguage, $targetLanguage, $aliases);
+        $quillWait = $waitForQuill ? max(0, min(self::QUILL_WAIT_SECONDS, (int) ($deadline - microtime(true)) - QuillRunner::TIMEOUT_SECONDS)) : 0;
+        [$textsByTerm, $wanted, $humanTerms] = $this->uncoveredTerms($project, $keys, $sourceLanguage, $targetLanguage, $quillWait, $aliases);
         $pair = $this->pair($project, $sourceLanguage, $targetLanguage);
 
         $glossary = TranslationGlossary::query()->firstWhere($pair);
@@ -370,7 +384,7 @@ TXT;
      * @param  array<string, string>  $aliases
      * @return array{array<array-key, array<array-key, string>>, array<array-key, true>, array<array-key, true>}
      */
-    private function uncoveredTerms(Project $project, array $keys, string $sourceLanguage, string $targetLanguage, array &$aliases = []): array
+    private function uncoveredTerms(Project $project, array $keys, string $sourceLanguage, string $targetLanguage, int $quillWait, array &$aliases = []): array
     {
         /** @var array<array-key, string> $sourceTexts */
         $sourceTexts = $this->translationValueRepository
@@ -383,7 +397,7 @@ TXT;
         if (count($pending) < 2 || count($sourceTexts) < self::MIN_TEXTS) {
             // Single edits cannot buy terms, but can use an existing glossary.
             if (TranslationGlossary::query()->where($this->pair($project, $sourceLanguage, $targetLanguage))->exists()) {
-                $this->termExtractionService->extractMeaningful($project, array_intersect_key($sourceTexts, array_flip($keys)), $sourceLanguage);
+                $this->termExtractionService->extractMeaningful($project, array_intersect_key($sourceTexts, array_flip($keys)), $sourceLanguage, waitSeconds: $quillWait);
             }
 
             return [[], [], []];
@@ -393,7 +407,7 @@ TXT;
         // Prioritize the requested keys so even a cold catalog can reuse prior decisions.
         $sourceTexts = array_intersect_key($sourceTexts, array_flip($keys)) + $sourceTexts;
         $more = false;
-        $termsByText = $this->termExtractionService->extractMeaningful($project, [...array_values($sourceTexts), ...$entries->pluck('term')->all()], $sourceLanguage, $aliases, $more);
+        $termsByText = $this->termExtractionService->extractMeaningful($project, [...array_values($sourceTexts), ...$entries->pluck('term')->all()], $sourceLanguage, $aliases, $more, $quillWait);
         if ($more) {
             WarmQuillTermsJob::dispatch($project->id, $sourceLanguage);
         }

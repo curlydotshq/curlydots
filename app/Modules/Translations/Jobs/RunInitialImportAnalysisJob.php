@@ -4,6 +4,7 @@ namespace App\Modules\Translations\Jobs;
 
 use App\Models\Project;
 use App\Modules\AiCredentials\Services\KeyDeployment;
+use App\Modules\Translations\Exceptions\QuillBusyException;
 use App\Modules\Translations\Services\TranslationGlossaryService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
@@ -22,7 +23,10 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $tries = 20;
+    /** Mostly tries that found Quill busy. The jobs table counts no further than 255. */
+    public int $tries = 200;
+
+    public int $maxExceptions = 5;
 
     /** @var list<int> */
     public array $backoff = [30, 120, 300];
@@ -46,7 +50,7 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
 
     public function retryUntil(): Carbon
     {
-        return now()->addHours(4);
+        return now()->addDay();
     }
 
     public function uniqueId(): string
@@ -66,9 +70,17 @@ class RunInitialImportAnalysisJob implements ShouldBeUniqueUntilProcessing, Shou
         }
 
         $more = false;
-        $glossaryService->prepareFromExisting($project, $this->sourceLanguage, $this->targetLanguage, $more);
-        if ($more && $this->attempts() < $this->tries) {
-            $this->release(30);
+        $retryDelay = 1;
+        try {
+            $glossaryService->prepareFromExisting($project, $this->sourceLanguage, $this->targetLanguage, $more);
+        } catch (QuillBusyException) {
+            $more = true;
+            // At most 60 seconds: ai-worker:keep-awake keeps the server awake for jobs due in 90.
+            $retryDelay = min(60, 15 * $this->attempts());
+        }
+        // The sync connection drops released jobs, and the checks below with them.
+        if ($more && $this->attempts() < $this->tries && $this->job?->getConnectionName() !== 'sync') {
+            $this->release($retryDelay);
 
             return;
         }

@@ -1,6 +1,7 @@
 """Offline glossary extraction with lazylabo/Quill Morph Lite (CC BY-SA 4.0)."""
 import json
 import os
+import signal
 import sys
 import unicodedata
 from pathlib import Path
@@ -83,4 +84,6 @@ def extract(texts, language):
 
 
 if __name__ == "__main__":
+    # The caller stops a run after 35 seconds. This ends it even when the caller was killed.
+    signal.alarm(40)
     extract(json.load(sys.stdin), sys.argv[1])

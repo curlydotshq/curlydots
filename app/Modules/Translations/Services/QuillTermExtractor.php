@@ -3,6 +3,7 @@
 namespace App\Modules\Translations\Services;
 
 use App\Models\Project;
+use App\Modules\Translations\Exceptions\QuillBusyException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
@@ -10,9 +11,6 @@ use RuntimeException;
 
 final class QuillTermExtractor
 {
-    /** With a full run of 35 seconds this still fits the 90 seconds of WarmQuillTermsJob. */
-    private const LOCK_WAIT_SECONDS = 30;
-
     public function __construct(private LocalTermExtractor $local, private QuillRunner $runner) {}
 
     /**
@@ -21,9 +19,12 @@ final class QuillTermExtractor
      *
      * @param  array<array-key, string>  $texts
      * @param  array<string, string>  $aliases
+     * @param  int  $waitSeconds  How long to wait for a run of another process.
      * @return array<array-key, list<string>>|null Null prevents spending on incomplete analysis.
+     *
+     * @throws QuillBusyException
      */
-    public function extract(Project $project, array $texts, string $tag, array &$aliases = [], bool $cacheOnly = false, bool &$more = false): ?array
+    public function extract(Project $project, array $texts, string $tag, array &$aliases = [], bool $cacheOnly = false, bool &$more = false, int $waitSeconds = 0): ?array
     {
         $aliases = [];
         $more = false;
@@ -35,12 +36,7 @@ final class QuillTermExtractor
         $missing = array_diff_key(array_combine($hashes, $texts), $known);
 
         if (! $cacheOnly && $missing !== []) {
-            $lock = $this->lock();
-            if ($lock === null) {
-                $more = true;
-
-                return null;
-            }
+            $lock = $this->lock($waitSeconds);
 
             try {
                 // The run this one waited for may have analysed the same texts for another target language.
@@ -98,12 +94,14 @@ final class QuillTermExtractor
     }
 
     /**
-     * One run needs about 365 MB, so only one may run on a server at a time. The
-     * operating system frees a file lock when its process dies.
+     * One run needs about 365 MB, so only one may run on a server at a time. The Quill
+     * process inherits the file, so the lock of a killed worker lasts until its run ends too.
      *
-     * @return resource|null Null when other runs kept the lock for the whole wait.
+     * @return resource
+     *
+     * @throws QuillBusyException
      */
-    private function lock(): mixed
+    private function lock(int $waitSeconds): mixed
     {
         $file = fopen(storage_path('framework/quill.lock'), 'c');
         if ($file === false) {
@@ -111,10 +109,10 @@ final class QuillTermExtractor
         }
 
         for ($waited = 0; ! flock($file, LOCK_EX | LOCK_NB); $waited++) {
-            if ($waited >= self::LOCK_WAIT_SECONDS) {
+            if ($waited >= $waitSeconds) {
                 fclose($file);
 
-                return null;
+                throw new QuillBusyException;
             }
             Sleep::for(1)->second();
         }

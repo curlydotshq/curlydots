@@ -48,9 +48,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 
 uses(RefreshDatabase::class);
 
@@ -1050,7 +1052,7 @@ test('multilingual glossary asks once for at most twelve new terms and never pay
     $keys = TranslationKey::query()->whereKey($ids)->get();
     $service = app(TranslationGlossaryService::class);
     $this->server->glossaryAnswer = static fn (array $terms): array => ['terms' => [['term' => $terms[0], 'translation' => null, 'meaning' => null]]];
-    $prepare = fn () => $service->prepare($keys, language_token('cy'), language_token('de'), now());
+    $prepare = fn () => $service->prepare($keys, language_token('cy'), language_token('de'));
     $prepare();
     expect($this->server->glossaryPrompts)->toHaveCount(1)
         ->and($this->server->askedTerms())->toHaveCount(12);
@@ -1125,7 +1127,7 @@ test('a stable lemma reuses previous glossary decisions across uploads', functio
         $this->server->glossary = ['projekt' => ['Projekt', 'work item']];
     }
     $service = app(TranslationGlossaryService::class);
-    $service->prepare(TranslationKey::query()->whereKey($keys)->get(), language_token('cs'), language_token('de'), now());
+    $service->prepare(TranslationKey::query()->whereKey($keys)->get(), language_token('cs'), language_token('de'));
     expect($this->server->askedTerms())->toBe(['projekt']);
 
     $keys = [...$keys, ...glossaryKeys($project, 'Projekt')];
@@ -1330,3 +1332,22 @@ test('cold catalogs analyze requested keys first and finish in the background wi
     });
     expect($this->server->glossaryPrompts)->toBe([]);
 });
+
+test('translations go on without new terms while another job runs Quill, and only jobs with time to spare wait for it', function (bool $isSyncRun, int $sleeps): void {
+    Sleep::fake();
+    $storage = sys_get_temp_dir().'/quill-lock-'.Str::random(8);
+    File::ensureDirectoryExists($storage.'/framework');
+    app()->useStoragePath($storage);
+    $otherRun = fopen($storage.'/framework/quill.lock', 'c');
+    flock($otherRun, LOCK_EX);
+    $project = glossaryProject();
+    $keys = glossaryKeys($project, 'Open workspace', 'Leave workspace', 'Workspace name');
+    $translationKeys = TranslationKey::query()->whereIn('id', $keys)->get();
+
+    app(TranslationGlossaryService::class)->prepare($translationKeys, language_token('en'), language_token('de'), waitForQuill: ! $isSyncRun);
+
+    Sleep::assertSleptTimes($sleeps);
+    expect($this->server->glossaryPrompts)->toBe([]);
+    Queue::assertPushed(WarmQuillTermsJob::class, static fn (WarmQuillTermsJob $job): bool => $job->projectId === $project->id);
+    fclose($otherRun);
+})->with(['sync run' => [true, 0], 'other translation' => [false, 9]]);

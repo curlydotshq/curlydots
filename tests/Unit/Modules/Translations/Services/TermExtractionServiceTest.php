@@ -70,6 +70,7 @@ test('missing Quill never falls back to local rules or Rust', function () {
     $service = app(TermExtractionService::class);
     $root = base_path();
     try {
+        app()->useStoragePath(storage_path());
         app()->setBasePath(storage_path());
         expect($service->extractMeaningful($this->project, ['The projects'], 'en'))->toBeNull()
             ->and($service->extractMeaningful($this->project, ['Projekty'], 'cs'))->toBeNull();
