@@ -5,11 +5,13 @@ namespace App\Modules\Translations\Models;
 use App\Models\Project;
 use App\Traits\HasPublicId;
 use Database\Factories\TranslationKeyFactory;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
 
 /**
@@ -62,6 +64,19 @@ class TranslationKey extends Model
     public function qaFindings(): HasMany
     {
         return $this->hasMany(TranslationQaFinding::class);
+    }
+
+    /**
+     * The key column for searching and sorting. MySQL stores keys with an exact collation, while
+     * people expect lists to ignore case and accents. Never use this to identify a key.
+     */
+    public static function displayKeyColumn(string $table = 'translation_keys'): Expression|string
+    {
+        $connection = (new self)->getConnection();
+
+        return in_array($connection->getDriverName(), ['mysql', 'mariadb'], true)
+            ? DB::raw("`{$table}`.`key` collate {$connection->getConfig('collation')}")
+            : "{$table}.key";
     }
 
     public function hasContext(): bool

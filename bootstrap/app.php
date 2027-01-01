@@ -33,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'entries.*.translationKey',
             'entries.*.sourceValue',
             'entries.*.translations.*',
+            'keys.*.key',
             'params.arguments.key',
             static fn (Request $request): bool => $request->is('api/projects/*/translation-keys/translate')
                 || ($request->isMethod('DELETE') && $request->is('api/projects/*/translation-keys')),

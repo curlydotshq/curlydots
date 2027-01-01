@@ -10,6 +10,7 @@ use App\Modules\AiUsage\Enums\AiProcessingMode;
 use App\Modules\Translations\Data\TranslationKeyDetailResponseData;
 use App\Modules\Translations\Enums\TranslationQaSeverity;
 use App\Modules\Translations\Jobs\BatchTranslateTranslationKeysJob;
+use App\Modules\Translations\Models\TranslationKey;
 use App\Modules\Translations\Models\TranslationQaFinding;
 use App\Modules\Translations\Models\TranslationValue;
 use App\Modules\Translations\Services\ProjectTranslationService;
@@ -107,7 +108,7 @@ class ApiTranslationQaFindingController extends Controller
 
         if ($search !== '') {
             $findingsQuery->whereHas('translationKey', static function ($query) use ($search, $latest): void {
-                $query->where('key', 'like', "%{$search}%")
+                $query->where(TranslationKey::displayKeyColumn(), 'like', "%{$search}%")
                     ->orWhereHas('translationValues', static fn ($values) => $latest($values)->where('translation_value', 'like', "%{$search}%"));
             });
         }

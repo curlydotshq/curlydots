@@ -135,7 +135,7 @@ class ProjectTranslationService
         if ($query !== '') {
             $valueLanguage = $missingOnly ? null : $language;
             $keys->where(function ($group) use ($query, $latest, $valueLanguage) {
-                $group->where('key', 'like', "%{$query}%")
+                $group->where(TranslationKey::displayKeyColumn(), 'like', "%{$query}%")
                     ->orWhereHas('translationValues', fn ($values) => $latest($values)
                         ->when($valueLanguage !== null, fn ($q) => $q->where('language_code', $valueLanguage))
                         ->where('translation_value', 'like', "%{$query}%"));
@@ -143,7 +143,9 @@ class ProjectTranslationService
         }
 
         return $keys->with(['translationValues' => fn ($values) => $latest($values)->orderBy('language_code')])
-            ->orderBy('key', $descending ? 'desc' : 'asc')->paginate($perPage, page: $page);
+            ->orderBy(TranslationKey::displayKeyColumn(), $descending ? 'desc' : 'asc')
+            ->orderBy('key', $descending ? 'desc' : 'asc')
+            ->paginate($perPage, page: $page);
     }
 
     public function key(Project $project, ?string $keyId, ?string $key): TranslationKey
@@ -152,7 +154,7 @@ class ProjectTranslationService
             return $project->translationKeys()->where('public_id', $keyId)->firstOrFail();
         }
 
-        // MySQL's default case/accent-insensitive collation can match a differently spelled key.
+        // Until the migration to an exact key collation has run, MySQL can match a differently spelled key.
         $found = $project->translationKeys()->where('key', $key)->firstOrFail();
         if ($found->key !== $key) {
             throw (new ModelNotFoundException)->setModel(TranslationKey::class, [$key]);

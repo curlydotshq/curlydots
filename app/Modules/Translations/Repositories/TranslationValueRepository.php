@@ -51,6 +51,7 @@ class TranslationValueRepository
             })
             ->join('translation_keys as tk', 'tv.translation_key_id', '=', 'tk.id')
             ->where('tk.project_id', $project->id)
+            ->orderBy(TranslationKey::displayKeyColumn('tk'))
             ->orderBy('tk.key')
             ->get(['tk.key', 'tv.translation_value', 'tv.is_ai_translation', 'tv.created_at']);
 

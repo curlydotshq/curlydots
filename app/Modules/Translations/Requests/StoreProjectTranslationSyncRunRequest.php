@@ -3,6 +3,7 @@
 namespace App\Modules\Translations\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 
 class StoreProjectTranslationSyncRunRequest extends FormRequest
 {
@@ -34,7 +35,7 @@ class StoreProjectTranslationSyncRunRequest extends FormRequest
             'idempotency_key' => ['nullable', 'string', 'max:255'],
             'source_language' => ['required', 'string', 'max:191'],
             'keys' => ['required', 'array'],
-            'keys.*.key' => ['required', 'string', 'max:255', 'distinct'],
+            'keys.*.key' => ['required', 'string', 'max:255', 'distinct:strict'],
             'keys.*.default_value' => ['required', 'string'],
             'keys.*.context' => ['sometimes', 'nullable', 'string'],
         ];
@@ -61,8 +62,8 @@ class StoreProjectTranslationSyncRunRequest extends FormRequest
 
             $payload = $entry;
 
-            if (isset($payload['key']) && is_string($payload['key'])) {
-                $payload['key'] = trim($payload['key']);
+            if (is_string($payload['key'] ?? null) && Str::trim($payload['key']) === '') {
+                $payload['key'] = null;
             }
 
             if (array_key_exists('context', $payload) && is_string($payload['context'])) {
