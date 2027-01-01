@@ -469,7 +469,7 @@ class TranslationRepairService
   <translation_key>{$escape($translationKey->key)}</translation_key>
   <source_text>{$escape($source)}</source_text>
   <translation>{$escape($translation)}</translation>
-  <code_context>{$escape((string) $translationKey->context)}</code_context>
+  <code_context>{$escape(CodeContextExcerpt::for($translationKey))}</code_context>
   <problems>
 {$problems}
   </problems>
