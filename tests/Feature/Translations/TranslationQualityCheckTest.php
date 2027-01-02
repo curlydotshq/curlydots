@@ -590,7 +590,7 @@ test('code that only moved to another line is not judged again', function (): vo
         ->and(TranslationQaFinding::query()->count())->toBe(0);
 });
 
-test('the glossary judge sees the code and the tone judge does not', function (): void {
+test('the glossary and tone judges get no code', function (): void {
     TranslationGlossary::factory()->create(['project_id' => $this->project->id, 'source_language' => language_token('en'), 'target_language' => language_token('de'), 'terms' => [
         'task' => ['translation' => 'Aufgabe', 'meaning' => 'Item on a list'],
     ]]);
@@ -599,6 +599,6 @@ test('the glossary judge sees the code and the tone judge does not', function ()
     qualityFakeModels(['terminology_0', 'tone_mismatch'], [['term_here' => 'a', 'word_used' => 'b', 'grade' => 'acceptable'], ['rule' => 'du', 'words' => 'Sie', 'explanation' => 'c', 'grade' => 'acceptable']]);
     qualityCheck($key, false);
 
-    [$glossary, $tone] = qualityPrompts();
-    expect($glossary)->toContain("File: src/Task.vue\nt('task.delete')")->and($tone)->not->toContain('Task.vue');
+    expect(qualityPrompts())->toHaveCount(2)
+        ->and(implode('', qualityPrompts()))->not->toContain('Task.vue');
 });

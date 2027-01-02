@@ -369,7 +369,7 @@ class AiTranslationQaService
             $context,
             $item['glossary_terms'][$finding['glossary_index'] ?? -1] ?? null,
             $check === TranslationQaCheck::MeaningMismatch ? $evidence->for($translationKey) : '',
-            CodeContextExcerpt::for($translationKey),
+            $check === TranslationQaCheck::MeaningMismatch ? CodeContextExcerpt::for($translationKey) : '',
         ) : null;
 
         if ($isJudged && $explanation === null) {
@@ -417,7 +417,7 @@ class AiTranslationQaService
                 $this->ensureTimeFor(2 * AiQaJudge::REQUEST_TIMEOUT_SECONDS, $startedAt);
 
                 try {
-                    if ($this->judge->confirm($project, $provider, $targetLanguage, $check, $corrected, $context, $glossaryTerm, $check === TranslationQaCheck::MeaningMismatch ? $evidence->for($record['key']) : '', CodeContextExcerpt::for($record['key'])) !== null) {
+                    if ($this->judge->confirm($project, $provider, $targetLanguage, $check, $corrected, $context, $glossaryTerm, $check === TranslationQaCheck::MeaningMismatch ? $evidence->for($record['key']) : '', $check === TranslationQaCheck::MeaningMismatch ? CodeContextExcerpt::for($record['key']) : '') !== null) {
                         return false;
                     }
                 } catch (JudgeUnansweredException) {
