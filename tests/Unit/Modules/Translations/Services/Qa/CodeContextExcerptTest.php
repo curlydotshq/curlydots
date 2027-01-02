@@ -58,7 +58,8 @@ test('a note on one line is only cut to the whole limit', function (): void {
 });
 
 test('a line number without a path is left out', function (): void {
-    expect(codeExcerpt("line 12\nt('task.delete')\n\nline 40\nopen()"))->toBe("t('task.delete')\n\nopen()");
+    expect(codeExcerpt("line 12\nt('task.delete')\n\nline 40\nopen()"))->toBe("t('task.delete')\n\nopen()")
+        ->and(codeExcerpt(implode("\n\n", array_map(static fn (int $line): string => "line {$line}\n// {$line} t('task.delete')", range(1, 8)))))->toEndWith('(Not shown: 3 more)');
 });
 
 test('the excerpt tells when uses are left out', function (): void {

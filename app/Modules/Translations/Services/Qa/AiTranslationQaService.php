@@ -543,13 +543,15 @@ class AiTranslationQaService
         array $recordsById,
         array $context,
     ): array {
-        // Deterministic spend key per exact set of (source_value_id, target_value_id) pairs
-        // so retrying a rate-limited or interrupted job never double-charges completed batches.
+        // Deterministic spend key per exact set of (source_value_id, target_value_id) pairs and the
+        // code that uses them, which a later import can add, so retrying a rate-limited or
+        // interrupted job never double-charges completed batches.
         $versionPairs = [];
         $questionBytes = 0;
         foreach ($batch as $item) {
             $record = $recordsById[$item['id']];
-            $versionPairs[] = $this->versions($record);
+            $code = CodeContextExcerpt::for($record['key']);
+            $versionPairs[] = $this->versions($record).($code === '' ? '' : ':'.sha1($code));
             $questionBytes += $this->questionCount($item, $context) * self::QUESTION_OVERHEAD_BYTES
                 + $this->repeatedBytes($item, $context, $credentials->provider);
         }

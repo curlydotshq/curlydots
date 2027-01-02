@@ -86,12 +86,11 @@ final class CodeContextExcerpt
             return $usages;
         }
 
-        $context = (string) preg_replace('/(^|\n\n)line \d+(?:\n|$)/', '$1', str_replace("\r\n", "\n", $context));
-        $parts = preg_split('/(?:^|\n\n)(\S[^\n]*\.\w+):\d+(?=\n|$)/', $context, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [$context];
+        $parts = preg_split('/(?:^|\n\n)(\S[^\n]*\.\w+(?=:)|line(?= ))[: ]\d+(?=\n|$)/', str_replace("\r\n", "\n", $context), flags: PREG_SPLIT_DELIM_CAPTURE) ?: [$context];
         $usages = trim($parts[0]) === '' ? [] : [['path' => '', 'snippet' => $parts[0]]];
 
         for ($index = 1; $index < count($parts); $index += 2) {
-            $usages[] = ['path' => $parts[$index], 'snippet' => ltrim($parts[$index + 1], "\n")];
+            $usages[] = ['path' => $parts[$index] === 'line' ? '' : $parts[$index], 'snippet' => ltrim($parts[$index + 1], "\n")];
         }
 
         return $usages;

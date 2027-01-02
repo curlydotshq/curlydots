@@ -266,11 +266,16 @@ test('a finding about a wrong choice of wording shows its glossary entry', funct
     TranslationGlossary::factory()->create(['project_id' => $this->project->id, 'source_language' => language_token('en'), 'target_language' => language_token('de'), 'terms' => [
         'message' => ['translation' => 'Nachricht', 'meaning' => 'Text a user sends', 'alternatives' => [['translation' => 'Hinweis', 'meaning' => 'Notice'], ['translation' => 'Meldung', 'meaning' => 'Report']]],
     ]]);
-    $key = qaKey(['en' => 'Delete message', 'de' => 'Hinweis löschen']);
+    TranslationGlossary::query()->sole()->update(['terms' => [...TranslationGlossary::query()->sole()->terms, 'note' => ['translation' => 'Hinweis', 'meaning' => null]]]);
+    $key = qaKey(['en' => 'Delete message and note', 'de' => 'Hinweis löschen']);
     $value = fn (string $language): TranslationValue => $key->translationValues()->where('language_code', language_token($language))->sole();
     app(TranslationQaService::class)->storeAiIssues($key, $value('en'), $value('de'), [
         new TranslationQaIssue(TranslationQaCheck::TerminologyInconsistency, TranslationQaSeverity::Warning, TranslationQaConfidence::High, true, 'Nachricht / Meldung'),
     ], true);
 
     $this->getJson(qaUrl("/translations/{$key->public_id}"))->assertOk()->assertJsonPath('data.translations.1.qa_findings.0.glossary_entry.term', 'message');
+
+    // "message" has this wording too, but this is all "note" has.
+    TranslationQaFinding::query()->sole()->update(['expected' => 'Hinweis']);
+    $this->getJson(qaUrl("/translations/{$key->public_id}"))->assertOk()->assertJsonPath('data.translations.1.qa_findings.0.glossary_entry.term', 'note');
 });

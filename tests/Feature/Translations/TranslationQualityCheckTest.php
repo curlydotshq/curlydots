@@ -684,3 +684,38 @@ test('long glossary meanings and code split the texts over more requests', funct
     // Two requests for each batch of one text.
     Http::assertSentCount(6);
 });
+
+test('a paid check is only paid again when the code that uses the text changed', function (): void {
+    $gate = new class implements AiSpendGate
+    {
+        /** @var list<string> */
+        public array $settled = [];
+
+        public function canSpend(Team $team): bool
+        {
+            return true;
+        }
+
+        public function reserve(AiSpendRequest $request): AiSpendReservation
+        {
+            return in_array($request->key, $this->settled, true) ? AiSpendReservation::AlreadySettled : AiSpendReservation::Held;
+        }
+
+        public function settle(string $key, AiUsageRecord $record): void
+        {
+            $this->settled[] = $key;
+        }
+
+        public function release(string $key): void {}
+    };
+    app()->instance(AiSpendGate::class, $gate);
+    $key = qualityKey('task.delete', 'Delete task', 'Aufgabe löschen', false);
+    qualityFakeModels([], []);
+
+    // Each check that is not skipped takes two requests.
+    foreach ([[null, 2], [null, 2], ["src/Task.vue:3\nt('task.delete')", 4], ["src/Task.vue:9\nt('task.delete')", 4], ["src/Task.vue:9\nopen(t('task.delete'))", 6]] as [$context, $requests]) {
+        $key->update(['context' => $context]);
+        qualityCheck($key, false);
+        Http::assertSentCount($requests);
+    }
+});
