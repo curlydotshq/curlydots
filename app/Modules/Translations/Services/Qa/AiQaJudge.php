@@ -68,7 +68,7 @@ class AiQaJudge
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      * @param  array{term: string, translations: list<string>, meaning: ?string}|null  $glossaryTerm  for a glossary suspicion
      * @param  string  $evidence  for a meaning suspicion, see AiQaEvidence
-     * @param  string  $codeContext  for a meaning suspicion, the code that uses the text, see CodeContextExcerpt; it did not help with glossary terms
+     * @param  string  $codeContext  for a meaning or glossary suspicion, the code that uses the text, see CodeContextExcerpt
      * @return string|null what is wrong, or null when it is no error
      *
      * @throws RateLimitException|AiProviderRequestException when the answer may come later
@@ -90,7 +90,7 @@ class AiQaJudge
         $reviewer = $this->model($provider, 'reviewer');
 
         if ($check === TranslationQaCheck::TerminologyInconsistency) {
-            return $glossaryTerm === null ? null : $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, $this->glossaryPrompt($item, $context, $glossaryTerm), 'word_used', [
+            return $glossaryTerm === null ? null : $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, $this->glossaryPrompt($item, $context, $glossaryTerm, $codeContext), 'word_used', [
                 'term_here' => 'What the term means in this text',
                 'word_used' => 'One short English sentence: how the translation expresses the term, quoting its words',
             ], ['violation', 'acceptable', 'not_applicable']);
@@ -295,11 +295,12 @@ MARKDOWN;
      * @param  array{source_language_name: string, target_language_name: string, project_context: ?string}  $context
      * @param  array{term: string, translations: list<string>, meaning: ?string}  $glossaryTerm
      */
-    private function glossaryPrompt(array $item, array $context, array $glossaryTerm): string
+    private function glossaryPrompt(array $item, array $context, array $glossaryTerm, string $codeContext): string
     {
-        [$introduction, $notice, $term] = [self::INTRODUCTION, self::DATA_NOTICE, $glossaryTerm['term']];
+        [$introduction, $notice, $term] = [self::INTRODUCTION, $this->notice($codeContext), $glossaryTerm['term']];
         $wordings = '"'.implode('" or "', $glossaryTerm['translations']).'"';
         $meaning = $glossaryTerm['meaning'] === null ? '' : "**Meaning of the entry:** {$glossaryTerm['meaning']}\n\n";
+        $codeRule = $codeContext === '' ? '' : "Use the code to find out which meaning \"{$term}\" has here and, if the entry has several wordings, which of them fits. If it does not show that, decide as you would without it.\n\n";
 
         return <<<MARKDOWN
 Another reviewer reported that this translation of a user-interface text does not use the project's agreed glossary wording. {$introduction} one.
@@ -308,7 +309,7 @@ Another reviewer reported that this translation of a user-interface text does no
 
 **Glossary entry:** "{$term}" → {$wordings}
 
-{$meaning}First, say what "{$term}" means in this text and how the translation expresses it. Then grade:
+{$meaning}{$this->code($codeContext)}First, say what "{$term}" means in this text and how the translation expresses it. Then grade:
 
 - "violation": "{$term}" has the meaning of the glossary entry here, the translation uses a different word for it, and the agreed wording would fit naturally in its place.
 - "acceptable": the translation uses the agreed wording in another form, a word built from it or a compound with it; or it expresses the term without a competing word because the sentence is shorter or built differently; or the agreed wording would be wrong or unnatural here.
@@ -316,7 +317,7 @@ Another reviewer reported that this translation of a user-interface text does no
 
 Choose "violation" only if you are certain.
 
-{$notice}
+{$codeRule}{$notice}
 MARKDOWN;
     }
 
