@@ -605,3 +605,62 @@ test('the glossary judge sees the code and every agreed wording, the tone judge 
         ->toContain('which of them fits')
         ->and($tone)->not->toContain('Task.vue');
 });
+
+/**
+ * @param  list<array{translation: string, meaning: string|null}>  $senses
+ */
+function qualityMessageGlossary(array $senses): void
+{
+    $first = array_shift($senses);
+    TranslationGlossary::factory()->create(['project_id' => test()->project->id, 'source_language' => language_token('en'), 'target_language' => language_token('de'), 'terms' => [
+        'message' => [...$first, 'alternatives' => $senses],
+    ]]);
+}
+
+test('a glossary wording for another meaning is an error that names the right wording', function (): void {
+    qualityMessageGlossary([['translation' => 'Nachricht', 'meaning' => 'Text a user sends'], ['translation' => 'Hinweis', 'meaning' => 'Notice the app shows']]);
+    $key = qualityKey('chat.delete', 'Delete message', 'Hinweis löschen', false);
+    $key->update(['context' => "src/Chat.vue:3\n<li>t('chat.delete')</li>"]);
+    qualityFakeModels(['terminology_0'], [['term_here' => 'a', 'word_used' => 'It says "Hinweis".', 'grade' => 'violation']]);
+    qualityCheck($key, false);
+
+    $finding = TranslationQaFinding::query()->sole();
+    expect($finding->check_type->message($finding->expected, $finding->actual))->toBe('The translation does not use the glossary term Nachricht. It says "Hinweis".')
+        ->and(qualityPrompts())->toHaveCount(1)
+        ->and(qualityPrompts()[0])->toContain("- \"Nachricht\": Text a user sends\n- \"Hinweis\": Notice the app shows\n\n**The translation uses:** \"Hinweis\"")
+        ->toContain("File: src/Chat.vue\n<li>t('chat.delete')</li>");
+    Http::assertSent(fn (Request $request): bool => str_ends_with($request->url(), '/decisions')
+        && str_contains(collect($request['questions'])->firstWhere('name', "{$key->id}_terminology_0")['instructions'] ?? '', "<code_context>\nFile: src/Chat.vue"));
+});
+
+test('a used glossary wording is not questioned when the entry leaves no choice', function (array $senses, string $german): void {
+    qualityMessageGlossary($senses);
+    $key = qualityKey('chat.delete', 'Delete message', $german, false);
+    $key->update(['context' => "src/Chat.vue:3\nt('chat.delete')"]);
+    qualityFakeModels(['terminology_0'], []);
+    qualityCheck($key, false);
+
+    expect(TranslationQaFinding::query()->count())->toBe(0);
+    Http::assertNotSent(fn (Request $request): bool => str_contains(json_encode($request->data()), 'terminology_0') || str_contains(json_encode($request->data()), 'Chat.vue'));
+})->with([
+    'one wording' => [[['translation' => 'Nachricht', 'meaning' => 'Text a user sends']], 'Nachricht löschen'],
+    'a wording without a meaning' => [[['translation' => 'Nachricht', 'meaning' => 'Text a user sends'], ['translation' => 'Hinweis', 'meaning' => null]], 'Hinweis löschen'],
+    'the same wording for both meanings' => [[['translation' => 'Nachricht', 'meaning' => 'Text a user sends'], ['translation' => 'Nachricht', 'meaning' => 'Notice']], 'Nachricht löschen'],
+    'both wordings used' => [[['translation' => 'Nachricht', 'meaning' => 'Text a user sends'], ['translation' => 'Hinweis', 'meaning' => 'Notice']], 'Hinweis: Nachricht löschen'],
+]);
+
+test('a corrected glossary wording is judged again for the wording it uses now', function (): void {
+    qualityMessageGlossary([['translation' => 'Nachricht', 'meaning' => 'Text a user sends'], ['translation' => 'Hinweis', 'meaning' => 'Notice the app shows']]);
+    $key = qualityKey('chat.delete', 'Delete message', 'Hinweis löschen', true);
+    qualityFakeModels(['terminology_0'], [
+        ['term_here' => 'a', 'word_used' => 'It says "Hinweis".', 'grade' => 'violation'],
+        ['corrected_translation' => 'Nachricht löschen'],
+        qualityReview('fine'),
+        ['term_here' => 'a', 'word_used' => 'b', 'grade' => 'acceptable'],
+    ]);
+    qualityCheck($key, true);
+
+    expect(qualityGerman($key))->toBe('Nachricht löschen')
+        ->and(TranslationQaFinding::query()->count())->toBe(0)
+        ->and(qualityPrompts()[3])->toContain('**The translation uses:** "Nachricht"');
+});

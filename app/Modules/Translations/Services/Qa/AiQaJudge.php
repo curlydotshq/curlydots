@@ -64,9 +64,9 @@ class AiQaJudge
     }
 
     /**
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
-     * @param  array{term: string, translations: list<string>, meaning: ?string}|null  $glossaryTerm  for a glossary suspicion
+     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}|null  $glossaryTerm  for a glossary suspicion
      * @param  string  $evidence  for a meaning suspicion, see AiQaEvidence
      * @param  string  $codeContext  for a meaning or glossary suspicion, the code that uses the text, see CodeContextExcerpt
      * @return string|null what is wrong, or null when it is no error
@@ -90,7 +90,7 @@ class AiQaJudge
         $reviewer = $this->model($provider, 'reviewer');
 
         if ($check === TranslationQaCheck::TerminologyInconsistency) {
-            return $glossaryTerm === null ? null : $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, $this->glossaryPrompt($item, $context, $glossaryTerm, $codeContext), 'word_used', [
+            return $glossaryTerm === null ? null : $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, GlossaryWordings::isChoice($glossaryTerm) ? $this->wordingPrompt($item, $context, $glossaryTerm, $codeContext) : $this->glossaryPrompt($item, $context, $glossaryTerm, $codeContext), 'word_used', [
                 'term_here' => 'What the term means in this text',
                 'word_used' => 'One short English sentence: how the translation expresses the term, quoting its words',
             ], ['violation', 'acceptable', 'not_applicable']);
@@ -216,9 +216,7 @@ class AiQaJudge
             return '';
         }
 
-        $code = (string) preg_replace('/<(?=\s*\/?\s*code_context\b)/i', '&lt;', $codeContext);
-
-        return "**How the app uses the text: code found by searching for the key, or a note (it can be incomplete or about something else):**\n\n<code_context>\n{$code}\n</code_context>\n\n";
+        return "**How the app uses the text: code found by searching for the key, or a note (it can be incomplete or about something else):**\n\n".CodeContextExcerpt::block($codeContext)."\n\n";
     }
 
     private function codeRules(string $codeContext): string
@@ -293,13 +291,13 @@ MARKDOWN;
     /**
      * @param  array{key: string, source: string, target: string}  $item
      * @param  array{source_language_name: string, target_language_name: string, project_context: ?string}  $context
-     * @param  array{term: string, translations: list<string>, meaning: ?string}  $glossaryTerm
+     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $glossaryTerm
      */
     private function glossaryPrompt(array $item, array $context, array $glossaryTerm, string $codeContext): string
     {
         [$introduction, $notice, $term] = [self::INTRODUCTION, $this->notice($codeContext), $glossaryTerm['term']];
         $wordings = '"'.implode('" or "', $glossaryTerm['translations']).'"';
-        $meaning = $glossaryTerm['meaning'] === null ? '' : "**Meaning of the entry:** {$glossaryTerm['meaning']}\n\n";
+        $meaning = GlossaryWordings::meanings($glossaryTerm);
         $codeRule = $codeContext === '' ? '' : "Use the code to find out which meaning \"{$term}\" has here and, if the entry has several wordings, which of them fits. If it does not show that, decide as you would without it.\n\n";
 
         return <<<MARKDOWN
@@ -311,13 +309,45 @@ Another reviewer reported that this translation of a user-interface text does no
 
 {$meaning}{$this->code($codeContext)}First, say what "{$term}" means in this text and how the translation expresses it. Then grade:
 
-- "violation": "{$term}" has the meaning of the glossary entry here, the translation uses a different word for it, and the agreed wording would fit naturally in its place.
+- "violation": "{$term}" has a meaning of the glossary entry here, the translation uses a different word for it, and the agreed wording would fit naturally in its place.
 - "acceptable": the translation uses the agreed wording in another form, a word built from it or a compound with it; or it expresses the term without a competing word because the sentence is shorter or built differently; or the agreed wording would be wrong or unnatural here.
 - "not_applicable": "{$term}" has another meaning or another part of speech here that the entry does not cover, or is only part of a name, code or field name.
 
 Choose "violation" only if you are certain.
 
 {$codeRule}{$notice}
+MARKDOWN;
+    }
+
+    /**
+     * @param  array{key: string, source: string, target: string}  $item
+     * @param  array{source_language_name: string, target_language_name: string, project_context: ?string}  $context
+     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $glossaryTerm
+     */
+    private function wordingPrompt(array $item, array $context, array $glossaryTerm, string $codeContext): string
+    {
+        [$introduction, $notice, $term] = [self::INTRODUCTION, $this->notice($codeContext), $glossaryTerm['term']];
+        $meanings = GlossaryWordings::meanings($glossaryTerm);
+        $used = '"'.implode('" and "', $glossaryTerm['used'] ?? []).'"';
+
+        return <<<MARKDOWN
+Another reviewer reported that this translation of a user-interface text uses the project's agreed glossary wording for another meaning of the word. {$introduction} one.
+
+{$this->texts($item, $context)}
+
+**Glossary term:** "{$term}", with one agreed wording for each meaning
+
+{$meanings}**The translation uses:** {$used}
+
+{$this->code($codeContext)}First, say which of these meanings "{$term}" has in this text and how the translation expresses it. Then grade:
+
+- "violation": "{$term}" clearly has the meaning of another wording listed here, and that wording would fit naturally in its place.
+- "acceptable": the wording used fits the meaning here, or both would do, or it is unclear which meaning is right.
+- "not_applicable": "{$term}" has none of the listed meanings here, or the wording used stands for another word of the source text.
+
+Choose "violation" only if you are certain.
+
+{$notice}
 MARKDOWN;
     }
 

@@ -45,6 +45,16 @@ final class CodeContextExcerpt
     }
 
     /**
+     * As a marked block that the code itself cannot close.
+     */
+    public static function block(string $excerpt): string
+    {
+        $code = (string) preg_replace('/<(?=\s*\/?\s*code_context\b)/i', '&lt;', $excerpt);
+
+        return "<code_context>\n{$code}\n</code_context>";
+    }
+
+    /**
      * Imports store a JSON list, key uploads "path:line" above each snippet, and people or agents
      * any text.
      *

@@ -112,7 +112,7 @@ class AiTranslationQaService
         }
 
         $progressKey = 'translation-qa-progress:'.($runId ?? Str::uuid());
-        /** @var array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>} $progress */
+        /** @var array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>} $progress */
         $progress = Cache::get($progressKey, ['screened' => [], 'done' => []]);
         $isResumed = $progress['screened'] !== [];
 
@@ -181,12 +181,14 @@ class AiTranslationQaService
                 continue;
             }
 
+            $glossaryTerms = $this->matchGlossaryTerms($source->translation_value, $target->translation_value, $glossaryMap);
             $items[] = [
                 'id' => $itemId,
                 'key' => $translationKey->key,
                 'source' => $source->translation_value,
                 'target' => $target->translation_value,
-                'glossary_terms' => $this->matchGlossaryTerms($source->translation_value, $target->translation_value, $glossaryMap),
+                'glossary_terms' => $glossaryTerms,
+                ...$this->wordingChoices($glossaryTerms) > 0 ? ['code_context' => CodeContextExcerpt::for($translationKey)] : [],
             ];
         }
 
@@ -260,7 +262,7 @@ class AiTranslationQaService
      * translations, text by text, so an interruption loses at most the current one.
      *
      * @param  list<array-key>  $itemIds
-     * @param  array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>}  $progress
+     * @param  array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>}  $progress
      * @param  array<array-key, array{key: TranslationKey, source: TranslationValue, target: TranslationValue}>  $recordsById
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
@@ -353,7 +355,7 @@ class AiTranslationQaService
      * What to report about a finding, or null when the judge does not confirm it.
      *
      * @param  array{check: string, confidence: string, expected: ?string, glossary_index: ?int}  $finding
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function issue(Project $project, string $provider, string $targetLanguage, array $finding, array $item, array $context, TranslationKey $translationKey, AiQaEvidence $evidence): ?TranslationQaIssue
@@ -393,7 +395,7 @@ class AiTranslationQaService
      * Stores the correction of an AI translation when the judge finds none of the errors in it
      * any more, nor a wrong meaning. Without an answer from the judge it is not stored.
      *
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      * @param  array{key: TranslationKey, source: TranslationValue, target: TranslationValue}  $record
      * @param  list<TranslationQaIssue>  $issues
@@ -410,7 +412,7 @@ class AiTranslationQaService
 
         foreach ($checks as $check) {
             $glossaryTerms = $check === TranslationQaCheck::TerminologyInconsistency
-                ? array_filter($item['glossary_terms'], fn (array $term): bool => ! $this->usesWording(UserGlossary::normalize($this->localTermExtractor->visibleText($correction)), $term['translations']))
+                ? array_filter(array_map(fn (array $term): ?array => $this->openTerm(UserGlossary::normalize($this->localTermExtractor->visibleText($correction)), $term), $item['glossary_terms']))
                 : [null];
 
             foreach ($glossaryTerms as $glossaryTerm) {
@@ -461,9 +463,9 @@ class AiTranslationQaService
      * Splits items into batches bounded by item count, question count, and byte size so
      * no provider question cap or context window is silently truncated.
      *
-     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}>  $items
+     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>  $items
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
-     * @return list<list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}>>
+     * @return list<list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>>
      */
     private function chunkBatches(array $items, int $maxItems, int $maxQuestions, array $context, string $provider): array
     {
@@ -474,7 +476,7 @@ class AiTranslationQaService
 
         foreach ($items as $item) {
             $itemQuestions = $this->questionCount($item, $context);
-            $itemBytes = strlen($item['key']) + strlen($item['source']) + strlen($item['target']) + 128
+            $itemBytes = strlen($item['key']) + strlen($item['source']) + strlen($item['target']) + strlen($item['code_context'] ?? '') + 128
                 + $this->repeatedBytes($item, $context, $provider);
 
             if ($current !== [] && (count($current) >= $maxItems || $currentQuestions + $itemQuestions > $maxQuestions || $currentBytes + $itemBytes > self::MAX_BATCH_BYTES)) {
@@ -497,7 +499,7 @@ class AiTranslationQaService
     }
 
     /**
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function questionCount(array $item, array $context): int
@@ -509,7 +511,7 @@ class AiTranslationQaService
      * What questions about an item repeat from the shared input: the meaning and glossary
      * questions for a Decisions API carry their own texts.
      *
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function repeatedBytes(array $item, array $context, string $provider): int
@@ -519,11 +521,12 @@ class AiTranslationQaService
         }
 
         return (2 + count($item['glossary_terms'])) * (strlen($item['source']) + strlen($item['target']))
+            + $this->wordingChoices($item['glossary_terms']) * strlen($item['code_context'] ?? '')
             + strlen((string) $context['project_context']);
     }
 
     /**
-     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string}>}>  $batch
+     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>  $batch
      * @param  array<array-key, array{key: TranslationKey, source: TranslationValue, target: TranslationValue}>  $recordsById
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      * @return array{status: 'ok', findings: array<array-key, list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>>, spend_key: string}|array{status: 'skipped_batch'|'stop_run'} findings by item ID
@@ -677,7 +680,7 @@ class AiTranslationQaService
      * allowed senses (primary + alternatives) so multi-sense terms do not cause false
      * terminology findings. User entries take precedence and deletions remove generated terms.
      *
-     * @return array<string, array{translations: list<string>, meaning: ?string}>
+     * @return array<string, array{translations: list<string>, meaning: ?string, meanings?: list<?string>}>
      */
     private function glossaryTerms(Project $project, string $sourceLanguage, string $targetLanguage): array
     {
@@ -693,19 +696,9 @@ class AiTranslationQaService
                 continue;
             }
 
-            $translations = [];
-            if (trim($answer['translation']) !== '') {
-                $translations[] = trim($answer['translation']);
-            }
-            foreach ($answer['alternatives'] ?? [] as $alt) {
-                if (trim($alt['translation']) !== '') {
-                    $translations[] = trim($alt['translation']);
-                }
-            }
-
-            $unique = array_values(array_unique($translations));
-            if ($unique !== []) {
-                $terms[UserGlossary::normalize((string) $term)] = ['translations' => $unique, 'meaning' => $answer['meaning'] ?? null];
+            $entry = $this->glossaryEntry([['translation' => $answer['translation'], 'meaning' => $answer['meaning'] ?? null], ...$answer['alternatives'] ?? []]);
+            if ($entry !== null) {
+                $terms[UserGlossary::normalize((string) $term)] = $entry;
             }
         }
 
@@ -717,16 +710,9 @@ class AiTranslationQaService
                 continue;
             }
 
-            $translations = [];
-            foreach ($entry->senses as $sense) {
-                if (trim($sense['translation']) !== '') {
-                    $translations[] = trim($sense['translation']);
-                }
-            }
-
-            $unique = array_values(array_unique($translations));
-            if ($unique !== []) {
-                $terms[$normalized] = ['translations' => $unique, 'meaning' => $entry->senses[0]['meaning'] ?? null];
+            $userEntry = $this->glossaryEntry($entry->senses);
+            if ($userEntry !== null) {
+                $terms[$normalized] = $userEntry;
             }
         }
 
@@ -734,11 +720,64 @@ class AiTranslationQaService
     }
 
     /**
-     * The glossary terms the source text uses and the target text does not visibly translate
-     * as agreed. Placeholders and markup count in neither text.
+     * @param  array<array-key, array{translation: string, meaning?: ?string}>  $senses
+     * @return array{translations: list<string>, meaning: ?string, meanings: list<?string>}|null
+     */
+    private function glossaryEntry(array $senses): ?array
+    {
+        $meanings = [];
+
+        foreach ($senses as $sense) {
+            $translation = trim($sense['translation']);
+
+            if ($translation !== '') {
+                $meanings[$translation][] = trim((string) ($sense['meaning'] ?? ''));
+            }
+        }
+
+        return $meanings === [] ? null : [
+            'translations' => array_map(strval(...), array_keys($meanings)),
+            'meaning' => array_values($senses)[0]['meaning'] ?? null,
+            'meanings' => array_values(array_map(static fn (array $ofWording): ?string => implode('; ', array_unique(array_filter($ofWording))) ?: null, $meanings)),
+        ];
+    }
+
+    /**
+     * The term as a question about this target text: either it uses no agreed wording, or only
+     * some of several, which may belong to another meaning. Null when there is nothing to ask.
      *
-     * @param  array<string, array{translations: list<string>, meaning: ?string}>  $glossaryMap
-     * @return list<array{term: string, translations: list<string>, meaning: ?string}>
+     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $term
+     * @return array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}|null
+     */
+    private function openTerm(string $targetText, array $term): ?array
+    {
+        unset($term['used']);
+        $used = array_values(array_filter($term['translations'], fn (string $translation): bool => $this->usesWording($targetText, [$translation])));
+
+        if ($used === []) {
+            return $term;
+        }
+
+        // Without a meaning for every wording nobody can tell which one is right.
+        $meanings = array_filter($term['meanings'] ?? [], static fn (?string $meaning): bool => $meaning !== null);
+
+        return count($used) === count($term['translations']) || count($meanings) !== count($term['translations']) ? null : [...$term, 'used' => $used];
+    }
+
+    /**
+     * @param  list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>  $glossaryTerms
+     */
+    private function wordingChoices(array $glossaryTerms): int
+    {
+        return count(array_filter($glossaryTerms, GlossaryWordings::isChoice(...)));
+    }
+
+    /**
+     * The glossary terms the source text uses and the target text does not visibly translate
+     * as agreed, then those where it uses only some of several wordings. Placeholders and markup count in neither text.
+     *
+     * @param  array<string, array{translations: list<string>, meaning: ?string, meanings?: list<?string>}>  $glossaryMap
+     * @return list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>
      */
     private function matchGlossaryTerms(string $sourceText, string $targetText, array $glossaryMap): array
     {
@@ -747,6 +786,7 @@ class AiTranslationQaService
         }
 
         $matched = [];
+        $choices = [];
         $sourceText = UserGlossary::normalize($this->localTermExtractor->visibleText($sourceText));
         $targetText = UserGlossary::normalize($this->localTermExtractor->visibleText($targetText));
 
@@ -755,16 +795,25 @@ class AiTranslationQaService
                 continue;
             }
 
-            if (UserGlossary::mentions($sourceText, $term)
-                && ! $this->usesWording($targetText, $entry['translations'])) {
-                $matched[] = ['term' => $term, ...$entry];
-                if (count($matched) >= self::MAX_GLOSSARY_TERMS_PER_ITEM) {
-                    break;
-                }
+            $openTerm = UserGlossary::mentions($sourceText, $term) ? $this->openTerm($targetText, ['term' => $term, ...$entry]) : null;
+
+            if ($openTerm === null) {
+                continue;
+            }
+
+            if (GlossaryWordings::isChoice($openTerm)) {
+                $choices[] = $openTerm;
+
+                continue;
+            }
+
+            $matched[] = $openTerm;
+            if (count($matched) >= self::MAX_GLOSSARY_TERMS_PER_ITEM) {
+                break;
             }
         }
 
-        return $matched;
+        return array_slice([...$matched, ...$choices], 0, self::MAX_GLOSSARY_TERMS_PER_ITEM);
     }
 
     /**
