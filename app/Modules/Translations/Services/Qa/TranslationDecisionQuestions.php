@@ -14,6 +14,8 @@ use Illuminate\Support\Arr;
  * findings, but only without a shared JSON input in the same request. The other questions are
  * more reliable with that input, so each batch takes two requests. Meaning is asked about in
  * both: each finds errors the other one misses.
+ *
+ * @phpstan-import-type GlossaryTerm from GlossaryWordings
  */
 final readonly class TranslationDecisionQuestions
 {
@@ -38,7 +40,7 @@ final readonly class TranslationDecisionQuestions
     ) {}
 
     /**
-     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>  $items
+     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}>  $items
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     public static function for(array $items, array $context, int $maxQuestions): self
@@ -188,7 +190,7 @@ final readonly class TranslationDecisionQuestions
      * Shows the code, because the texts alone often leave open which meaning a word has.
      *
      * @param  array{key: string, source: string, target: string, code_context?: string}  $item
-     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $glossaryTerm
+     * @param  GlossaryTerm  $glossaryTerm
      */
     private static function wordingQuestion(array $item, array $glossaryTerm, string $texts, string $targetName): string
     {

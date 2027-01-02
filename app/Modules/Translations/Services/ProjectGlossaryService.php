@@ -94,10 +94,13 @@ class ProjectGlossaryService
 
         return array_find($entries, static function (GlossaryEntryData $entry) use ($finding, $sourceText): bool {
             $translations = array_map(static fn (GlossarySenseData $sense): string => trim($sense->translation), $entry->senses);
-            $wording = implode(' / ', array_unique(array_filter($translations, static fn (string $translation): bool => $translation !== '')));
+            $translations = array_unique(array_filter($translations, static fn (string $translation): bool => $translation !== ''));
+            // A finding about a wrong choice only names the wordings the translation does not use.
+            $named = array_intersect($translations, explode(' / ', $finding->expected));
+            $wordings = array_map(static fn (array $wordings): string => Str::limit(implode(' / ', $wordings), TranslationQaService::MAX_VALUE_LENGTH), [$translations, $named]);
 
             return $entry->source_language === $finding->sourceValue->language_code
-                && Str::limit($wording, TranslationQaService::MAX_VALUE_LENGTH) === $finding->expected
+                && in_array($finding->expected, $wordings, true)
                 && UserGlossary::mentions($sourceText, UserGlossary::normalize($entry->term));
         });
     }

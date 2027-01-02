@@ -226,3 +226,28 @@ test('texts do not count as checked when a decisions api leaves out an answer', 
     'openai' => [OpenAiDecisionsQaGateway::class, 'openai', [['type' => 'predicate', 'name' => '10_meaning_mismatch', 'probability' => 0.1]]],
     'gemini' => [GeminiDecisionsQaGateway::class, 'gemini', ['10_meaning_mismatch' => ['type' => 'noul', 'noul' => 0.1]]],
 ]);
+
+test('anthropic haiku gateway sends the code and what each wording means, and expects the wording that is not used', function (): void {
+    Http::fake(['https://api.anthropic.com/v1/messages' => Http::response([
+        'content' => [['type' => 'text', 'text' => json_encode(['findings' => [['id' => '10', 'check' => 'terminology_inconsistency', 'glossary_index' => 0]]])]],
+        'stop_reason' => 'end_turn',
+        'usage' => ['input_tokens' => 10, 'output_tokens' => 5],
+    ])]);
+    $result = app(AnthropicHaikuQaGateway::class)->evaluate(
+        new AiProviderCredentials('anthropic', AiCredentialSource::Platform, 'sk-ant-test', model: 'claude-haiku-5-5'),
+        [[
+            'id' => '10',
+            'key' => 'chat.delete',
+            'source' => 'Delete message',
+            'target' => 'Hinweis löschen',
+            'glossary_terms' => [['term' => 'message', 'translations' => ['Nachricht', 'Hinweis'], 'meaning' => 'Text a user sends', 'meanings' => ['Text a user sends', 'Notice'], 'used' => ['Hinweis']]],
+            'code_context' => 'File: src/Chat.vue',
+        ]],
+        ['source_language' => 'English', 'target_language' => 'German', 'source_language_name' => 'English', 'target_language_name' => 'German', 'project_context' => null, 'language_rules' => null],
+        30,
+    );
+
+    expect($result['findings'])->toHaveCount(1)->and($result['findings'][0]['expected'])->toBe('Nachricht');
+    $sent = Http::recorded()[0][0]['messages'][0]['content'][0]['text'];
+    expect($sent)->toContain('Chat.vue')->toContain('"meanings":["Text a user sends","Notice"],"used":["Hinweis"]');
+});

@@ -51,6 +51,8 @@ use Throwable;
  * they are stored, using the team's configured provider (OpenAI Decisions API, Gemini
  * Decisions API, or Anthropic Haiku). An AI translation with a confirmed error gets one
  * correction. What is left is stored as regular TranslationQaFindings.
+ *
+ * @phpstan-import-type GlossaryTerm from GlossaryWordings
  */
 class AiTranslationQaService
 {
@@ -112,7 +114,7 @@ class AiTranslationQaService
         }
 
         $progressKey = 'translation-qa-progress:'.($runId ?? Str::uuid());
-        /** @var array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>} $progress */
+        /** @var array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>} $progress */
         $progress = Cache::get($progressKey, ['screened' => [], 'done' => []]);
         $isResumed = $progress['screened'] !== [];
 
@@ -262,7 +264,7 @@ class AiTranslationQaService
      * translations, text by text, so an interruption loses at most the current one.
      *
      * @param  list<array-key>  $itemIds
-     * @param  array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>}  $progress
+     * @param  array{screened: array<array-key, array{versions: string, item: array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}, findings: list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>}>, done: array<array-key, true>}  $progress
      * @param  array<array-key, array{key: TranslationKey, source: TranslationValue, target: TranslationValue}>  $recordsById
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
@@ -355,7 +357,7 @@ class AiTranslationQaService
      * What to report about a finding, or null when the judge does not confirm it.
      *
      * @param  array{check: string, confidence: string, expected: ?string, glossary_index: ?int}  $finding
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function issue(Project $project, string $provider, string $targetLanguage, array $finding, array $item, array $context, TranslationKey $translationKey, AiQaEvidence $evidence): ?TranslationQaIssue
@@ -395,7 +397,7 @@ class AiTranslationQaService
      * Stores the correction of an AI translation when the judge finds none of the errors in it
      * any more, nor a wrong meaning. Without an answer from the judge it is not stored.
      *
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      * @param  array{key: TranslationKey, source: TranslationValue, target: TranslationValue}  $record
      * @param  list<TranslationQaIssue>  $issues
@@ -463,9 +465,9 @@ class AiTranslationQaService
      * Splits items into batches bounded by item count, question count, and byte size so
      * no provider question cap or context window is silently truncated.
      *
-     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>  $items
+     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}>  $items
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
-     * @return list<list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>>
+     * @return list<list<array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}>>
      */
     private function chunkBatches(array $items, int $maxItems, int $maxQuestions, array $context, string $provider): array
     {
@@ -477,6 +479,7 @@ class AiTranslationQaService
         foreach ($items as $item) {
             $itemQuestions = $this->questionCount($item, $context);
             $itemBytes = strlen($item['key']) + strlen($item['source']) + strlen($item['target']) + strlen($item['code_context'] ?? '') + 128
+                + strlen((string) json_encode($item['glossary_terms'], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE))
                 + $this->repeatedBytes($item, $context, $provider);
 
             if ($current !== [] && (count($current) >= $maxItems || $currentQuestions + $itemQuestions > $maxQuestions || $currentBytes + $itemBytes > self::MAX_BATCH_BYTES)) {
@@ -499,7 +502,7 @@ class AiTranslationQaService
     }
 
     /**
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function questionCount(array $item, array $context): int
@@ -511,7 +514,7 @@ class AiTranslationQaService
      * What questions about an item repeat from the shared input: the meaning and glossary
      * questions for a Decisions API carry their own texts.
      *
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      */
     private function repeatedBytes(array $item, array $context, string $provider): int
@@ -526,7 +529,7 @@ class AiTranslationQaService
     }
 
     /**
-     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}>  $batch
+     * @param  list<array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}>  $batch
      * @param  array<array-key, array{key: TranslationKey, source: TranslationValue, target: TranslationValue}>  $recordsById
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
      * @return array{status: 'ok', findings: array<array-key, list<array{check: string, confidence: string, expected: ?string, glossary_index: ?int}>>, spend_key: string}|array{status: 'skipped_batch'|'stop_run'} findings by item ID
@@ -746,13 +749,13 @@ class AiTranslationQaService
      * The term as a question about this target text: either it uses no agreed wording, or only
      * some of several, which may belong to another meaning. Null when there is nothing to ask.
      *
-     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $term
-     * @return array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}|null
+     * @param  GlossaryTerm  $term
+     * @return GlossaryTerm|null
      */
     private function openTerm(string $targetText, array $term): ?array
     {
         unset($term['used']);
-        $used = array_values(array_filter($term['translations'], fn (string $translation): bool => $this->usesWording($targetText, [$translation])));
+        $used = $this->usedWordings($targetText, $term['translations']);
 
         if ($used === []) {
             return $term;
@@ -765,7 +768,7 @@ class AiTranslationQaService
     }
 
     /**
-     * @param  list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>  $glossaryTerms
+     * @param  list<GlossaryTerm>  $glossaryTerms
      */
     private function wordingChoices(array $glossaryTerms): int
     {
@@ -777,7 +780,7 @@ class AiTranslationQaService
      * as agreed, then those where it uses only some of several wordings. Placeholders and markup count in neither text.
      *
      * @param  array<string, array{translations: list<string>, meaning: ?string, meanings?: list<?string>}>  $glossaryMap
-     * @return list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>
+     * @return list<GlossaryTerm>
      */
     private function matchGlossaryTerms(string $sourceText, string $targetText, array $glossaryMap): array
     {
@@ -818,18 +821,22 @@ class AiTranslationQaService
 
     /**
      * A wording may continue, as "Seite" does in "Seiten" and "Seitennummer", but must start a
-     * word: "Montag" does not use "Tag".
+     * word: "Montag" does not use "Tag". Where several fit, the longest counts: "Bankett" does not
+     * use "Bank" when both are wordings.
      *
      * @param  list<string>  $translations
+     * @return list<string>
      */
-    private function usesWording(string $targetText, array $translations): bool
+    private function usedWordings(string $targetText, array $translations): array
     {
-        $wordings = implode('|', array_map(
-            static fn (string $translation): string => preg_quote(UserGlossary::normalize($translation), '/'),
-            $translations,
-        ));
+        $wordings = array_map(UserGlossary::normalize(...), $translations);
+        $longestFirst = $wordings;
+        usort($longestFirst, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+        $pattern = implode('|', array_map(static fn (string $wording): string => preg_quote($wording, '/'), $longestFirst));
 
-        return preg_match('/(?:(?<![\p{L}\p{M}\p{N}])|(?<='.UserGlossary::UNSPACED_SCRIPTS.'))(?:'.$wordings.')/u', $targetText) === 1;
+        preg_match_all('/(?:(?<![\p{L}\p{M}\p{N}])|(?<='.UserGlossary::UNSPACED_SCRIPTS.'))(?:'.$pattern.')/u', $targetText, $matches);
+
+        return array_values(array_filter($translations, static fn (string $translation, int $index): bool => in_array($wordings[$index], $matches[0], true), ARRAY_FILTER_USE_BOTH));
     }
 
     /**

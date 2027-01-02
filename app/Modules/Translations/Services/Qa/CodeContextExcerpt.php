@@ -28,20 +28,22 @@ final class CodeContextExcerpt
             $usages[$usage['path']."\n".$usage['snippet']] = $usage;
         }
 
+        $left = count($usages) - self::MAX_USAGES;
         $usages = array_slice(array_values($usages), 0, self::MAX_USAGES);
-        $remaining = self::MAX_LENGTH;
+        $note = $left > 0 ? "(Not shown: {$left} more)" : '';
+        $remaining = self::MAX_LENGTH - mb_strlen($note);
         $excerpts = [];
 
         foreach ($usages as $index => $usage) {
             $header = $usage['path'] === '' ? '' : 'File: '.mb_substr($usage['path'], 0, self::MAX_PATH_LENGTH)."\n";
             // Two for the blank line between usages.
             $share = intdiv($remaining, count($usages) - $index) - mb_strlen($header) - 2;
-            $excerpt = rtrim($header.self::around($usage['snippet'], $translationKey->key, $share));
+            $excerpt = rtrim($header.self::around($usage['snippet'], $translationKey->key, $share, $usage['path'] === '' ? $share : self::MAX_LINE_LENGTH));
             $remaining -= mb_strlen($excerpt) + 2;
             $excerpts[] = $excerpt;
         }
 
-        return implode("\n\n", $excerpts);
+        return implode("\n\n", $note === '' ? $excerpts : [...$excerpts, $note]);
     }
 
     /**
@@ -55,8 +57,8 @@ final class CodeContextExcerpt
     }
 
     /**
-     * Imports store a JSON list, key uploads "path:line" above each snippet, and people or agents
-     * any text.
+     * Imports store a JSON list, key uploads "path:line" (or "line 3" without a path) above each
+     * snippet, and people or agents any text.
      *
      * @return list<array{path: string, snippet: string}>
      */
@@ -84,7 +86,8 @@ final class CodeContextExcerpt
             return $usages;
         }
 
-        $parts = preg_split('/(?:^|\n\n)(\S[^\n]*\.\w+):\d+(?=\n|$)/', str_replace("\r\n", "\n", $context), flags: PREG_SPLIT_DELIM_CAPTURE) ?: [$context];
+        $context = (string) preg_replace('/(^|\n\n)line \d+(?:\n|$)/', '$1', str_replace("\r\n", "\n", $context));
+        $parts = preg_split('/(?:^|\n\n)(\S[^\n]*\.\w+):\d+(?=\n|$)/', $context, flags: PREG_SPLIT_DELIM_CAPTURE) ?: [$context];
         $usages = trim($parts[0]) === '' ? [] : [['path' => '', 'snippet' => $parts[0]]];
 
         for ($index = 1; $index < count($parts); $index += 2) {
@@ -95,13 +98,14 @@ final class CodeContextExcerpt
     }
 
     /**
-     * As many whole lines as fit around the line that names the key.
+     * As many whole lines as fit around the line that names the key. Longer lines are cut, in a
+     * note only when they would not fit.
      */
-    private static function around(string $snippet, string $key, int $maxLength): string
+    private static function around(string $snippet, string $key, int $maxLength, int $maxLineLength): string
     {
         $lines = explode("\n", str_replace("\r\n", "\n", $snippet));
-        $center = self::lineOf($lines, $key);
-        $lines = array_map(static fn (string $line): string => mb_strlen($line) > self::MAX_LINE_LENGTH ? self::cutLine($line, $key) : $line, $lines);
+        [$center, $name] = self::lineOf($lines, $key);
+        $lines = array_map(static fn (string $line): string => mb_strlen($line) > $maxLineLength ? self::cutLine($line, $name, $maxLineLength) : $line, $lines);
         $first = $last = $center;
         $length = mb_strlen($lines[$center]);
 
@@ -122,11 +126,12 @@ final class CodeContextExcerpt
 
     /**
      * The line closest to the middle that names the key, or else its last part, which is all that
-     * code with namespaces shows.
+     * code with namespaces shows. With the name it was found by.
      *
      * @param  non-empty-list<string>  $lines
+     * @return array{int, string}
      */
-    private static function lineOf(array $lines, string $key): int
+    private static function lineOf(array $lines, string $key): array
     {
         $middle = intdiv(count($lines), 2);
 
@@ -136,18 +141,18 @@ final class CodeContextExcerpt
             if ($matches !== []) {
                 usort($matches, static fn (int $a, int $b): int => abs($a - $middle) <=> abs($b - $middle));
 
-                return $matches[0];
+                return [$matches[0], $name];
             }
         }
 
-        return 0;
+        return [0, $key];
     }
 
-    private static function cutLine(string $line, string $key): string
+    private static function cutLine(string $line, string $name, int $maxLength): string
     {
-        $position = mb_strpos($line, $key);
-        $start = $position === false ? 0 : max(0, $position - intdiv(self::MAX_LINE_LENGTH, 2));
+        $position = mb_strpos($line, $name);
+        $start = $position === false ? 0 : max(0, $position - intdiv($maxLength, 2));
 
-        return mb_substr($line, $start, self::MAX_LINE_LENGTH);
+        return mb_substr($line, $start, $maxLength);
     }
 }

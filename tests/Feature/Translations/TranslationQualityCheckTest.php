@@ -664,3 +664,23 @@ test('a corrected glossary wording is judged again for the wording it uses now',
         ->and(TranslationQaFinding::query()->count())->toBe(0)
         ->and(qualityPrompts()[3])->toContain('**The translation uses:** "Nachricht"');
 });
+
+test('a wording that only starts like another one does not count as using both', function (): void {
+    qualityMessageGlossary([['translation' => 'Bank', 'meaning' => 'Money'], ['translation' => 'Bankett', 'meaning' => 'Edge of a road']]);
+    $key = qualityKey('pay.message', 'Choose a message', 'Bankett wählen', false);
+    qualityFakeModels(['terminology_0'], [['term_here' => 'a', 'word_used' => 'It says "Bankett", "Bank" fits.', 'grade' => 'violation']]);
+    qualityCheck($key, false);
+
+    expect(TranslationQaFinding::query()->sole()->expected)->toBe('Bank')
+        ->and(qualityPrompts()[0])->toContain('**The translation uses:** "Bankett"');
+});
+
+test('long glossary meanings and code split the texts over more requests', function (): void {
+    qualityMessageGlossary([['translation' => 'Nachricht', 'meaning' => str_repeat('a', 30000)], ['translation' => 'Hinweis', 'meaning' => str_repeat('b', 30000)]]);
+    $keys = array_map(static fn (int $index): TranslationKey => qualityKey("chat.{$index}", 'Delete message', 'Hinweis löschen', false), range(1, 3));
+    qualityFakeModels([], []);
+    app(AiTranslationQaService::class)->check($this->project, language_token('en'), language_token('de'), array_column($keys, 'id'), false);
+
+    // Two requests for each batch of one text.
+    Http::assertSentCount(6);
+});

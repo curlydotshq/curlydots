@@ -25,6 +25,8 @@ use Throwable;
  * Decides whether what the first model suspects is a real error. A stronger model confirms
  * glossary and tone. A wrong meaning also needs the strongest one, which has to name the
  * concrete harm; it is asked last because it costs the most.
+ *
+ * @phpstan-import-type GlossaryTerm from GlossaryWordings
  */
 class AiQaJudge
 {
@@ -64,9 +66,9 @@ class AiQaJudge
     }
 
     /**
-     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}>, code_context?: string}  $item
+     * @param  array{id: string, key: string, source: string, target: string, glossary_terms: list<GlossaryTerm>, code_context?: string}  $item
      * @param  array{source_language: string, target_language: string, source_language_name: string, target_language_name: string, project_context: ?string, language_rules: ?string}  $context
-     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}|null  $glossaryTerm  for a glossary suspicion
+     * @param  GlossaryTerm|null  $glossaryTerm  for a glossary suspicion
      * @param  string  $evidence  for a meaning suspicion, see AiQaEvidence
      * @param  string  $codeContext  for a meaning or glossary suspicion, the code that uses the text, see CodeContextExcerpt
      * @return string|null what is wrong, or null when it is no error
@@ -90,9 +92,17 @@ class AiQaJudge
         $reviewer = $this->model($provider, 'reviewer');
 
         if ($check === TranslationQaCheck::TerminologyInconsistency) {
-            return $glossaryTerm === null ? null : $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, GlossaryWordings::isChoice($glossaryTerm) ? $this->wordingPrompt($item, $context, $glossaryTerm, $codeContext) : $this->glossaryPrompt($item, $context, $glossaryTerm, $codeContext), 'word_used', [
+            if ($glossaryTerm === null) {
+                return null;
+            }
+
+            [$prompt, $wordUsed] = GlossaryWordings::isChoice($glossaryTerm)
+                ? [$this->wordingPrompt($item, $context, $glossaryTerm, $codeContext), 'One short English sentence: which word the translation uses for the term and which agreed wording fits its meaning here, quoting both']
+                : [$this->glossaryPrompt($item, $context, $glossaryTerm, $codeContext), 'One short English sentence: how the translation expresses the term, quoting its words'];
+
+            return $this->ask($usageContext, $reviewer, 'medium', $mockConfirms, $prompt, 'word_used', [
                 'term_here' => 'What the term means in this text',
-                'word_used' => 'One short English sentence: how the translation expresses the term, quoting its words',
+                'word_used' => $wordUsed,
             ], ['violation', 'acceptable', 'not_applicable']);
         }
 
@@ -225,7 +235,7 @@ class AiQaJudge
 Use the code to find out where the text appears, what it is about and which values its variables get. Answer "fine" when the code shows that a user is not misled:
 - The translation correctly describes what the app does here, even if the source text does not.
 - The difference is only in a plural or select branch for a value that the code never passes.
-- Every use shown is commented out, so nobody sees the text.
+- Every use is commented out, so nobody sees the text. This does not count when uses are not shown.
 
 Code that does not clearly settle the question changes nothing: then decide as you would without it. Never report a difference between the code and the translation that is not also one between the two texts.
 
@@ -291,7 +301,7 @@ MARKDOWN;
     /**
      * @param  array{key: string, source: string, target: string}  $item
      * @param  array{source_language_name: string, target_language_name: string, project_context: ?string}  $context
-     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $glossaryTerm
+     * @param  GlossaryTerm  $glossaryTerm
      */
     private function glossaryPrompt(array $item, array $context, array $glossaryTerm, string $codeContext): string
     {
@@ -322,7 +332,7 @@ MARKDOWN;
     /**
      * @param  array{key: string, source: string, target: string}  $item
      * @param  array{source_language_name: string, target_language_name: string, project_context: ?string}  $context
-     * @param  array{term: string, translations: list<string>, meaning: ?string, meanings?: list<?string>, used?: list<string>}  $glossaryTerm
+     * @param  GlossaryTerm  $glossaryTerm
      */
     private function wordingPrompt(array $item, array $context, array $glossaryTerm, string $codeContext): string
     {

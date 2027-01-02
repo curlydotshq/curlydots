@@ -44,8 +44,26 @@ test('long context is cut around the use of the key', function (string $key, str
     'last part of the key' => ['task.delete', "t('delete')"],
 ]);
 
-test('one very long line is cut around the key', function (): void {
-    $excerpt = codeExcerpt(str_repeat('x', 50000)."t('task.delete')".str_repeat('y', 50000));
+test('one very long line of code is cut around the key', function (string $use): void {
+    $excerpt = codeExcerpt("src/a.min.js:1\n".str_repeat('x', 50000).$use.str_repeat('y', 50000));
 
-    expect($excerpt)->toContain("t('task.delete')")->and(mb_strlen($excerpt))->toBe(300);
+    expect($excerpt)->toContain($use)->and(mb_strlen($excerpt))->toBe(300 + strlen("File: src/a.min.js\n"));
+})->with(['whole key' => "t('task.delete')", 'last part of the key' => "t('delete')"]);
+
+test('a note on one line is only cut to the whole limit', function (): void {
+    $note = str_repeat('Shown in the menu. ', 60).'End.';
+
+    expect(codeExcerpt($note))->toBe($note)
+        ->and(mb_strlen(codeExcerpt(str_repeat('x', 50000))))->toBeGreaterThan(5900)->toBeLessThanOrEqual(CodeContextExcerpt::MAX_LENGTH);
+});
+
+test('a line number without a path is left out', function (): void {
+    expect(codeExcerpt("line 12\nt('task.delete')\n\nline 40\nopen()"))->toBe("t('task.delete')\n\nopen()");
+});
+
+test('the excerpt tells when uses are left out', function (): void {
+    $context = static fn (int $uses): string => json_encode(array_map(static fn (int $index): array => ['filePath' => "src/{$index}.ts", 'snippet' => "// t('task.delete')"], range(1, $uses)));
+
+    expect(codeExcerpt($context(5)))->not->toContain('Not shown')
+        ->and(codeExcerpt($context(7)))->toEndWith("\n\n(Not shown: 2 more)");
 });
